@@ -1,0 +1,87 @@
+<p align="center"><img src="docs/ikon.png" width="128" alt="Ikon KanalKu"></p>
+<h1 align="center">KanalKu</h1>
+<p align="center"><b>Tontonan pilihan ayah bunda</b><br>Aplikasi Android gratis untuk TV, set-top box, HP, dan head unit</p>
+
+Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk mereka. Di KanalKu, orang tua yang memilih kanalnya. Anak hanya melihat kanal itu, tanpa rekomendasi lain, tanpa Shorts, dan dengan waktu nonton yang bisa dibatasi.
+
+![Halaman utama KanalKu](docs/utama.jpg)
+
+> [!NOTE]
+> KanalKu adalah proyek pribadi. Aplikasi ini **tidak terafiliasi dengan YouTube, Google, atau kanal mana pun**.
+
+## Untuk ayah bunda
+
+- **Pilih kanalnya sendiri.** Mulai dari 30 kanal anak, lalu tambah kanal, playlist, atau video lain lewat HP.
+- **Batasi waktu nonton.** Atur lama menonton per hari dan jam tidur. Saat waktunya habis, layar menutup sendiri.
+- **Kunci dengan PIN.** Anak tidak bisa mengubah kanal dan pengaturan.
+- **Tanpa akun dan tanpa iklan dari KanalKu.** Video diputar oleh pemutar YouTube, jadi iklan dari YouTube masih mungkin muncul.
+
+## Untuk anak
+
+- **Mudah dengan remote.** Gambarnya besar, tulisannya sedikit, dan bisa disentuh di HP.
+- **Putar acak.** Urutannya baru setiap kali ditekan.
+- **Cari di dalam kanal.** Pencarian hanya di kanal yang sedang dibuka.
+- **Volume dan subtitle** langsung di bilah kontrol, tanpa menutupi video.
+- **Dua tema.** Luar angkasa dan taman bunga.
+
+| Persetujuan orang tua | Pilih kanal |
+| --- | --- |
+| ![Persetujuan orang tua](docs/persetujuan.jpg) | ![Pilih kanal](docs/pilih-kanal.jpg) |
+| **Menu orang tua** | **Tema taman bunga** |
+| ![Menu orang tua](docs/menu.jpg) | ![Tema taman bunga](docs/utama-bunga.jpg) |
+
+## Memasang
+
+Butuh Android 5.0 atau lebih baru, internet, dan Android System WebView versi terbaru.
+
+1. Unduh APK terbaru dari halaman [Releases](../../releases).
+2. Buka filenya, lalu izinkan pemasangan dari sumber tersebut bila diminta.
+3. Buka KanalKu, setujui ketentuannya, buat PIN, lalu pilih kanal.
+
+Untuk memperbarui, buka **Orang tua → Atur lewat HP → Update**, atau pasang APK baru di atas versi lama. Pengaturan tetap tersimpan.
+
+Unduh KanalKu hanya dari halaman ini. Kode SHA-256 setiap APK ditulis di catatan rilisnya, supaya keaslian filenya bisa diperiksa.
+
+## 30 kanal awal
+
+Belum ada yang tampil sampai orang tua memilihnya.
+
+| | | | | | |
+| --- | --- | --- | --- | --- | --- |
+| Riko The Series | Nussa | Omar & Hana | KABI | Hafiz & Hafizah | Kok Bisa? |
+| Domikado | Kinderflix | Bing | Blippi | Yufid Kids | Dongeng Kita |
+| Syamil Dodo | Diva The Series | Kastari Sentra | Robocar Poli | Tayo | BabyBus |
+| Riri | Shimajiro | Uwa and Friends | Baba Lili Tata | Cocobi | Pocoyo |
+| Pororo | Baby Shark | Super Wings | Polisi Labrador | Leo si Truk | Nat Geo Kids |
+
+Semua video berasal dari kanal resminya di YouTube. KanalKu tidak menyimpan atau menyalin video. Isi kanal dibuat oleh pemiliknya masing-masing, jadi orang tua tetap perlu melihat sendiri apakah kanalnya cocok untuk anak.
+
+## Privasi
+
+KanalKu tidak meminta nama, foto, lokasi, atau akun anak. PIN, daftar kanal, dan waktu nonton hanya disimpan di perangkat. Penjelasan lengkapnya ada di [Kebijakan privasi](PRIVASI.md).
+
+## Yang perlu diketahui
+
+- **Aplikasi bisa dihentikan dari jauh.** Pembuat KanalKu bisa menghentikan aplikasi di semua perangkat jika ada masalah. Saat itu muncul layar "KanalKu sedang istirahat".
+- **Ada jatah harian.** YouTube membatasi jumlah permintaan daftar video per hari untuk seluruh pengguna. Kalau habis, kanal yang belum tersimpan baru bisa dibuka lagi setelah jatahnya diisi ulang.
+- **Resolusi mengikuti internet.** YouTube yang menentukannya secara otomatis.
+
+## Rencana
+
+- [ ] Mendaftarkan KanalKu sebagai aplikasi anak di layanan YouTube API
+- [ ] Menyembunyikan video tertentu dari kanal yang dipilih
+- [ ] Mencadangkan dan memulihkan kanal serta pengaturan
+- [ ] Riwayat tontonan untuk orang tua
+- [ ] Profil untuk setiap anak
+
+## Bertanya atau melapor
+
+Tulis di [kanalku-app/issues](https://github.com/triresal/kanalku-app/issues). Halaman itu publik, jadi jangan tulis data pribadi atau data anak.
+
+## Untuk pengembang
+
+Cara membuat, menguji, dan merilis aplikasi ada di [docs/PENGEMBANGAN.md](docs/PENGEMBANGAN.md). Riwayat perubahan ada di [CHANGELOG.md](CHANGELOG.md).
+
+## Lisensi
+
+Hak cipta dilindungi, lihat [LICENSE](LICENSE). Huruf Fredoka memakai [SIL Open Font License](desain/huruf/OFL.txt). Nama dan ikon kanal milik pemiliknya masing-masing.

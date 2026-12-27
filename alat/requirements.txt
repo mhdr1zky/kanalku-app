@@ -1,0 +1,5 @@
+playwright
+Pillow
+opencv-python-headless
+qrcode
+numpy

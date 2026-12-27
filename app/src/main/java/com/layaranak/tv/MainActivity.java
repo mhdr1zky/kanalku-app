@@ -1,0 +1,294 @@
+package com.layaranak.tv;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.NetworkInterface;
+import java.text.SimpleDateFormat;
+import java.util.Collections;
+import java.util.Date;
+import java.util.Locale;
+import java.util.UUID;
+import org.json.JSONObject;
+
+public class MainActivity extends Activity {
+    /** YouTube meminta pemutar tertanam menyebut identitas aplikasinya lewat Referer. */
+    private static final String ORIGIN = "https://com.layaranak.tv";
+    private WebView web;
+    private FrameLayout root;
+    private Core core;
+    private Feed feed;
+    private Status status;
+    private final java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(3);
+    private PhoneServer server;
+    /** Hanya halaman kita yang tahu kunci ini; iframe YouTube tidak bisa memanggil jembatan. */
+    private final String key = UUID.randomUUID().toString();
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        final SharedPreferences p = getSharedPreferences("layar", MODE_PRIVATE);
+        Core.Store store = new Core.Store() {
+            public String get(String k) { return p.getString(k, null); }
+            public void put(String k, String v) { p.edit().putString(k, v).apply(); }
+        };
+        feed = new Feed(store, kunciApi(), getPackageName(), sidik());
+        status = new Status(store);
+        core = new Core(store, new Core.Clock() {
+            public long now() { return System.currentTimeMillis(); }
+            public int hour() { return java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY); }
+            public String day() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
+        });
+        try { web = new WebView(this); } catch (RuntimeException e) {
+            android.widget.TextView t = new android.widget.TextView(this);
+            t.setTextSize(24);
+            t.setPadding(64, 64, 64, 64);
+            t.setText("TV ini belum punya Android System WebView. Pasang atau perbarui lewat Play Store, lalu buka lagi KanalKu.");
+            setContentView(t);
+            return;
+        }
+        web.setBackgroundColor(0xFF00205E);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setSupportMultipleWindows(false);
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            // Tidak ada tautan yang boleh membawa anak keluar dari aplikasi.
+            // Iframe pemutar YouTube tetap boleh dimuat.
+            @SuppressWarnings("deprecation")
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String u) {
+                return !u.startsWith("https://www.youtube.com/embed/")
+                    && !u.startsWith("https://www.youtube-nocookie.com/embed/");
+            }
+        });
+        web.addJavascriptInterface(new Bridge(), "Layar");
+        root = new FrameLayout(this);
+        root.addView(web);
+        setContentView(root);
+        try {
+            String html = new String(asset("app.html"), "UTF-8").replace("__KEY__", key);
+            web.loadDataWithBaseURL(ORIGIN + "/", html, "text/html", "UTF-8", null);
+        } catch (IOException e) { throw new RuntimeException(e); }
+    }
+
+    /** Kunci YouTube Data API dipasang saat APK dibuat (assets/kunci-api.txt), bukan disimpan di repositori. */
+    private String kunciApi() {
+        try { return new String(asset("kunci-api.txt"), "UTF-8").trim(); } catch (IOException e) { return ""; }
+    }
+
+    /** Sidik SHA-1 tanda tangan APK, supaya kunci API bisa dibatasi hanya untuk aplikasi ini. */
+    @SuppressWarnings("deprecation")
+    private String sidik() {
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-1").digest(getPackageManager()
+                .getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES).signatures[0].toByteArray());
+            StringBuilder b = new StringBuilder();
+            for (byte x : d) b.append(String.format("%02X", x & 255));
+            return b.toString();
+        } catch (Exception e) { return ""; }
+    }
+
+    private byte[] asset(String n) throws IOException {
+        InputStream in = getAssets().open(n);
+        try {
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            int r;
+            while ((r = in.read(b)) > 0) o.write(b, 0, r);
+            return o.toByteArray();
+        } finally { in.close(); }
+    }
+
+    private void js(final String code) {
+        runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript(code, null); } });
+    }
+
+    private static String ip() {
+        try {
+            for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces()))
+                if (n.isUp() && !n.isLoopback())
+                    for (InetAddress a : Collections.list(n.getInetAddresses()))
+                        if (a instanceof Inet4Address && a.isSiteLocalAddress()) return a.getHostAddress();
+        } catch (Exception e) { /* tidak ada jaringan */ }
+        return null;
+    }
+
+    private void stopServer() { if (server != null) { server.stop(); server = null; } }
+
+    class Bridge {
+        @JavascriptInterface public String call(String k, String cmd, String a, String b) {
+            if (!key.equals(k)) return "";
+            try { return run(cmd, a, b); } catch (Exception e) { return "{\"error\":true}"; }
+        }
+    }
+
+    private synchronized String run(String cmd, String a, String b) throws Exception {
+        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("left", core.left()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis())).put("ver", new Updates().version()).toString();
+        if (cmd.equals("tick")) { long l = core.tick(Integer.parseInt(a)); return core.sleeping() ? "0" : String.valueOf(l); }
+        if (cmd.equals("limit")) { core.setLimit(Integer.parseInt(a)); return "true"; }
+        if (cmd.equals("addTime")) { core.addTime(Integer.parseInt(a)); return "true"; }
+        if (cmd.equals("remove")) { core.remove(a); return "true"; }
+        if (cmd.equals("setuju")) { core.setujui(); return "true"; }
+        if (cmd.equals("tampil")) return String.valueOf(core.tampil(a, b.equals("1")));
+        if (cmd.equals("bed")) { core.setBed(Integer.parseInt(a)); return "true"; }
+        if (cmd.equals("mark")) { int i = b.indexOf(' '); core.mark(a, b.substring(0, i), Integer.parseInt(b.substring(i + 1))); return "true"; }
+        if (cmd.equals("last")) return core.last(a);
+        if (cmd.equals("anim")) { core.setAnim(a.equals("1")); return "true"; }
+        if (cmd.equals("check")) return new JSONObject().put("ok", core.check(a)).put("wait", core.lockedFor()).toString();
+        if (cmd.equals("setPin")) return String.valueOf(core.setPin(a, b));
+        if (cmd.equals("pemilik")) return status.pemilik(a, System.currentTimeMillis());
+        if (cmd.equals("teks")) return status.teks(a, System.currentTimeMillis());
+        if (cmd.equals("cek")) {
+            pool.execute(new Runnable() { public void run() {
+                status.cek(System.currentTimeMillis());
+                js("App.layanan()");
+            }});
+            return "true";
+        }
+        if (cmd.equals("opt")) { core.setOpt(a, Integer.parseInt(b)); return "true"; }
+        if (cmd.equals("icon")) {
+            final String id = a;
+            String c = feed.cachedIcon(id, System.currentTimeMillis());
+            if (c != null) return c;
+            pool.execute(new Runnable() { public void run() {
+                js("App.icon(" + JSONObject.quote(id) + "," + JSONObject.quote(feed.loadIcon(id, System.currentTimeMillis())) + ")");
+            }});
+            return "";
+        }
+        if (cmd.equals("more")) {
+            final String id = a, next = b;
+            pool.execute(new Runnable() { public void run() {
+                js("App.more(" + JSONObject.quote(id) + "," + JSONObject.quote(feed.more(next)) + ")");
+            }});
+            return "true";
+        }
+        if (cmd.equals("feed")) {
+            final String id = a;
+            String c = feed.cached(id, System.currentTimeMillis());
+            if (c != null) return c;
+            pool.execute(new Runnable() { public void run() {
+                String r = feed.load(id, System.currentTimeMillis());
+                js("App.feed(" + JSONObject.quote(id) + "," + JSONObject.quote(r) + ")");
+            }});
+            return "";
+        }
+        if (cmd.equals("phoneOn")) {
+            String ip = ip();
+            if (ip == null) return "";
+            if (server == null) server = new PhoneServer(core, asset("hp.html"), new PhoneServer.YouTubeTitles(feed),
+                new Runnable() { public void run() { js("App.refresh()"); } }, new Updates());
+            return "http://" + ip + ":" + server.start();
+        }
+        if (cmd.equals("phoneOff")) { stopServer(); return "true"; }
+        if (cmd.equals("exit")) {
+            runOnUiThread(new Runnable() { public void run() { finish(); } });
+            return "true";
+        }
+        return "";
+    }
+
+    /** Update dari HP. Pemasangannya tetap dikonfirmasi di layar Android. */
+    class Updates implements PhoneServer.Updater {
+        @SuppressWarnings("deprecation") private static final int SIG = PackageManager.GET_SIGNATURES;
+
+        public File target() {
+            js("App.status('Menerima file dari HP...')");
+            // Android 6 ke bawah hanya bisa memasang dari alamat file biasa.
+            File ext = Build.VERSION.SDK_INT < 24 ? getExternalCacheDir() : null;
+            return ext != null ? new File(ext, "update.apk") : ApkProvider.file(MainActivity.this);
+        }
+
+        public String version() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
+        }
+
+        @SuppressWarnings("deprecation")
+        public JSONObject check(File f) throws Exception {
+            PackageManager m = getPackageManager();
+            PackageInfo me = m.getPackageInfo(getPackageName(), SIG), p = m.getPackageArchiveInfo(f.getPath(), SIG);
+            String no = null;
+            if (p == null || !getPackageName().equals(p.packageName)) no = "File ini bukan APK KanalKu.";
+            else if (p.signatures != null && p.signatures.length > 0 && !java.util.Arrays.equals(p.signatures, me.signatures)) no = "APK ini bukan buatan yang sama, jadi ditolak.";
+            else if (p.versionCode < me.versionCode) no = "Versi " + p.versionName + " lebih lama dari yang ada di TV.";
+            js("App.status(" + JSONObject.quote(no == null ? "Versi " + p.versionName + " diterima. Membuka pemasang..." : no) + ")");
+            return no == null ? new JSONObject().put("ver", p.versionName) : new JSONObject().put("error", no);
+        }
+
+        public void install(final File f) {
+            web.postDelayed(new Runnable() { public void run() {
+                Intent i = new Intent(Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                f.setReadable(true, false);
+                i.setDataAndType(Build.VERSION.SDK_INT >= 24 ? ApkProvider.URI : Uri.fromFile(f), "application/vnd.android.package-archive");
+                try { startActivity(i); } catch (RuntimeException e) { js("App.status('Pemasang Android tidak bisa dibuka di perangkat ini.')"); }
+            }}, 1500);
+        }
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int c = e.getKeyCode();
+        String k = null;
+        if (c == KeyEvent.KEYCODE_DPAD_UP) k = "up";
+        else if (c == KeyEvent.KEYCODE_DPAD_DOWN) k = "down";
+        else if (c == KeyEvent.KEYCODE_DPAD_LEFT || c == KeyEvent.KEYCODE_MEDIA_REWIND) k = "left";
+        else if (c == KeyEvent.KEYCODE_DPAD_RIGHT || c == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) k = "right";
+        else if (c == KeyEvent.KEYCODE_DPAD_CENTER || c == KeyEvent.KEYCODE_ENTER
+              || c == KeyEvent.KEYCODE_NUMPAD_ENTER || c == KeyEvent.KEYCODE_BUTTON_A) k = "ok";
+        else if (c == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE || c == KeyEvent.KEYCODE_MEDIA_PLAY
+              || c == KeyEvent.KEYCODE_MEDIA_PAUSE) k = "play";
+        else if (c == KeyEvent.KEYCODE_BACK || c == KeyEvent.KEYCODE_ESCAPE || c == KeyEvent.KEYCODE_BUTTON_B) k = "back";
+        else if (c >= KeyEvent.KEYCODE_0 && c <= KeyEvent.KEYCODE_9) k = String.valueOf(c - KeyEvent.KEYCODE_0);
+        if (k == null || web == null) return super.dispatchKeyEvent(e);
+        boolean arrow = k.equals("up") || k.equals("down") || k.equals("left") || k.equals("right");
+        if (e.getAction() == KeyEvent.ACTION_DOWN && (arrow || e.getRepeatCount() == 0))
+            web.evaluateJavascript("window.App&&App.key('" + k + "')", null);
+        return true;
+    }
+
+    @Override public void onWindowFocusChanged(boolean f) {
+        super.onWindowFocusChanged(f);
+        if (f) getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+    }
+
+    // Keluar lewat tombol Home: video berhenti, dan area orang tua tertutup lagi.
+    @Override protected void onStop() {
+        super.onStop();
+        if (web == null) return;
+        web.evaluateJavascript("window.App&&App.pause()", null);
+        stopServer();
+        web.onPause();
+    }
+    @Override protected void onStart() {
+        super.onStart();
+        if (web == null) return;
+        web.onResume();
+        web.evaluateJavascript("window.App&&App.cek()", null);
+    }
+    @Override protected void onDestroy() { pool.shutdownNow(); stopServer(); if (web != null) web.destroy(); super.onDestroy(); }
+}
