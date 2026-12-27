@@ -221,7 +221,7 @@ public class Core {
 
     /** Kanal bawaan hanya disembunyikan; tontonan tambahan benar-benar dihapus. */
     public synchronized void remove(String id) {
-        for (String[] x : CHANNELS) if (("UU" + x[0]).equals(id)) { tampil(id, false); return; }
+        if (bawaan(id)) { tampil(id, false); return; }
         try {
             JSONArray a = items(), b = new JSONArray();
             for (int i = 0; i < a.length(); i++)
@@ -272,6 +272,12 @@ public class Core {
         {"6aqjgudZf5zpVx9-58SvDg", "Polisi Labrador"},
         {"ThGxJL5WSueW8Y3kA2qBNA", "Leo si Truk"},
         {"XVCgDuD_QCkI7gTKU7-tpg", "Nat Geo Kids"}};
+
+    /** Kanal bawaan sudah dipilih sendiri, jadi tidak perlu diperiksa lagi. */
+    static boolean bawaan(String id) {
+        for (String[] x : CHANNELS) if (("UU" + x[0]).equals(id)) return true;
+        return false;
+    }
 
     private static JSONObject bawaan(String[] x, boolean sembunyi) throws JSONException {
         JSONObject o = new JSONObject().put("type", "list").put("id", "UU" + x[0]).put("title", x[1]).put("thumb", "");

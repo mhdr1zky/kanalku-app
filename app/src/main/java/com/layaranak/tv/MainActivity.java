@@ -162,7 +162,7 @@ public class MainActivity extends Activity {
         }
         if (cmd.equals("tambah")) {
             JSONObject o = new JSONObject(b);
-            if (!a.matches("UU[\\w-]{22}")) return "false";
+            if (!a.matches("UU[\\w-]{22}") || !feed.lolos(a)) return "false";
             String t = o.optString("title").trim();
             boolean ok = core.add("list", a, t.isEmpty() ? "Kanal" : t.length() > 90 ? t.substring(0, 90) : t, "");
             feed.icon(a, o.optString("icon"), System.currentTimeMillis());
