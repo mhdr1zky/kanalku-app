@@ -160,7 +160,6 @@ public class MainActivity extends Activity {
         if (cmd.equals("anim")) { core.setAnim(a.equals("1")); return "true"; }
         if (cmd.equals("check")) return new JSONObject().put("ok", core.check(a)).put("wait", core.lockedFor()).toString();
         if (cmd.equals("setPin")) return String.valueOf(core.setPin(a, b));
-        if (cmd.equals("pemilik")) return status.pemilik(a, System.currentTimeMillis());
         if (cmd.equals("teks")) return status.teks(a, System.currentTimeMillis());
         if (cmd.equals("cek")) {
             pool.execute(new Runnable() { public void run() {

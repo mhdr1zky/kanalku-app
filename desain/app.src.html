@@ -88,13 +88,13 @@ h1{font-size:56px;line-height:1.1;font-weight:700}
 #ht,#hs{position:absolute;left:56px;right:570px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ht{top:18px;font-size:27px;line-height:32px;font-weight:700}
 #hs{top:52px;font-size:20px;line-height:26px;color:#c9dcff}
-#btns{position:absolute;right:56px;top:12px;height:68px;white-space:nowrap;font-size:0}
-#btns i{display:inline-block;vertical-align:middle;width:52px;height:52px;margin-left:16px;border-radius:50%;background:#fff}
+#btns{position:absolute;left:0;right:0;top:12px;height:68px;white-space:nowrap;font-size:0}#btns .tg{position:absolute;left:50%;top:0;transform:translateX(-50%)}#btns .ka{position:absolute;right:56px;top:8px}
+#btns i{display:inline-block;vertical-align:middle;width:52px;height:52px;margin:0 8px;border-radius:50%;background:#fff}
 #btns i.gd{width:68px;height:68px;background:#fed505}
-#btns i.bi{background:#013a96}#btns i.sn{background:#fa0550}#btns i.pi{background:#fff}
-#btns u{display:inline-block;vertical-align:middle;width:3px;height:34px;margin:0 2px 0 18px;border-radius:2px;background:#1d468f}
+#btns i.bi{background:#013a96}#btns i.sn{background:#fa0550}
+#btns .ka{margin-right:-8px}
 #btns svg{width:50%;height:50%;margin:25%;pointer-events:none;fill:#00205e;stroke:#00205e;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-#btns .bi svg{width:56%;height:56%;margin:22%;fill:none;stroke:#fff}#btns .pi svg{stroke:#00205e}.isi{fill:#fff}#btns .pi .isi{fill:#00205e}
+#btns .bi svg{width:56%;height:56%;margin:22%;fill:none;stroke:#fff}
 #btns i.f{box-shadow:0 0 0 4px #00205e,0 0 0 8px #fff}
 #btns i:active{transform:scale(.9)}
 #seek{position:absolute;left:56px;right:56px;bottom:0;height:48px}
@@ -102,16 +102,15 @@ h1{font-size:56px;line-height:1.1;font-weight:700}
 #bar{position:relative;height:10px;width:0;border-radius:5px;background:#fb0628}
 #bar:after{content:"";position:absolute;right:-10px;top:-5px;width:20px;height:20px;border-radius:50%;background:#fff}
 /* Volume di dalam bilah: tidak ada apa pun yang menutupi video. */
-#vol{display:none;vertical-align:middle;height:52px;margin-left:22px;font-size:0}#play.suara #vol{display:inline-block}
+#vol{display:none;position:absolute;right:100%;top:0;height:52px;margin-right:16px;font-size:0}#play.suara #vol{display:block}
 #vt0{position:relative;display:inline-block;vertical-align:middle;width:180px;height:52px}#vt1{position:absolute;left:0;right:0;top:21px;height:10px;border-radius:5px;background:#5a86d8}
 #vb{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:#fed505}#vb:after{content:"";position:absolute;right:-11px;top:-6px;width:22px;height:22px;border-radius:50%;background:#fff}
-#vn{display:inline-block;vertical-align:middle;width:48px;margin:0 2px 0 22px;font-size:24px;line-height:52px;font-weight:700}
+#vn{display:inline-block;vertical-align:middle;width:48px;margin-right:20px;text-align:right;font-size:24px;line-height:52px;font-weight:700}
 #btns i.hi{background:#3bb605}#btns .hi svg{stroke:#00205e}
 #app.hp #play.buka #cv{bottom:184px}#app.hp #hud{height:184px}
-#app.hp #btns{top:14px;height:108px}#app.hp #btns i{width:88px;height:88px;margin-left:26px}#app.hp #btns i.gd{width:108px;height:108px}#app.hp #btns u{height:56px;margin-left:28px}
-#app.hp #ht{top:22px;font-size:38px;line-height:46px}#app.hp #hs{top:72px;font-size:30px;line-height:38px}
+#app.hp #btns{top:14px;height:108px}#app.hp #btns i{width:88px;height:88px;margin:0 12px}#app.hp #btns .ka{top:10px;margin-right:-12px}#app.hp #btns i.gd{width:108px;height:108px}#app.hp #ht{top:22px;font-size:38px;line-height:46px}#app.hp #hs{top:72px;font-size:30px;line-height:38px}
 #app.hp #seek{height:66px}#app.hp #seek .bar{bottom:26px;height:14px;border-radius:7px}#app.hp #bar{height:14px;border-radius:7px}#app.hp #bar:after{width:34px;height:34px;top:-10px;right:-17px}
-#app.hp #vol{height:88px;margin-left:36px}#app.hp #vt0{width:260px;height:88px}#app.hp #vt1{top:36px;height:16px;border-radius:8px}#app.hp #vb{border-radius:8px}#app.hp #vb:after{right:-19px;top:-11px;width:38px;height:38px}#app.hp #vn{width:76px;margin-left:34px;font-size:38px;line-height:88px}
+#app.hp #vol{height:88px;margin-right:18px}#app.hp #vt0{height:88px}#app.hp #vt1{top:36px;height:16px;border-radius:8px}#app.hp #vb{border-radius:8px}#app.hp #vb:after{right:-19px;top:-11px;width:38px;height:38px}#app.hp #vn{width:72px;margin-right:28px;font-size:38px;line-height:88px}
 #play,#play *{touch-action:manipulation}
 #pin .mid{text-align:left}
 #pin .kol{width:500px;margin-right:70px}#pin .kol p{margin:14px 0 0;font-size:26px}
@@ -158,7 +157,6 @@ h1{font-size:56px;line-height:1.1;font-weight:700}
 .tdr{position:relative;width:108px;margin:0 auto}.tdr i{position:absolute;font-style:normal;font-weight:700;color:#fed505;animation:zz 3s ease-in-out infinite}
 .tdr i:nth-of-type(1){left:116px;top:62px;font-size:30px}.tdr i:nth-of-type(2){left:138px;top:34px;font-size:40px;animation-delay:.5s}.tdr i:nth-of-type(3){left:168px;top:0;font-size:52px;animation-delay:1s}
 @keyframes zz{0%{transform:translate(0,10px);opacity:0}35%{opacity:1}100%{transform:translate(10px,-16px);opacity:0}}
-.dots.pjg u{width:26px;height:26px;margin-right:12px;border-width:4px}
 /* Cari video di dalam satu kanal */
 .kc svg,#kotakc svg{fill:none;stroke:#013083;stroke-width:3;stroke-linecap:round}
 .hero .b.kc{position:absolute;top:138px;height:76px;line-height:76px;border-radius:38px;padding:0 36px 0 78px;font-size:32px}.kc svg{position:absolute;left:30px;top:21px;width:34px;height:34px}
@@ -215,7 +213,7 @@ __SKY__
 <div class="row"><em>Tambah waktu hari ini</em><span><span class="b" data-f="more" data-a="15">15 menit</span><span class="b" data-f="more" data-a="30">30 menit</span></span></div>
 <div class="row"><em>Kanal dan update</em><span><span class="b" data-f="edit">Atur kanal</span><span class="b" data-f="phone">Atur lewat HP</span></span></div>
 <div class="row"><em>Tampilan</em><span><span class="b" data-f="tema">Ganti tema</span><span id="anims"></span></span></div>
-<div class="foot"><span class="b ye" data-f="home">Kembali nonton</span><span class="b" data-f="newpin">Ganti PIN</span><span class="b" id="pm" data-f="pemilik">Kode pemilik</span><span class="b" data-f="privasi">Privasi</span><span class="b" data-f="exit">Tutup aplikasi</span></div><p id="note"></p></div></div>
+<div class="foot"><span class="b ye" data-f="home">Kembali nonton</span><span class="b" data-f="newpin">Ganti PIN</span><span class="b" data-f="privasi">Privasi</span><span class="b" data-f="exit">Tutup aplikasi</span></div><p id="note"></p></div></div>
 <div class="s" id="phone">__STARHP__<div id="kode"><div id="qr"></div><b id="url"></b></div><div id="cara"><h1>Atur lewat HP</h1><p id="perr">Tambah kanal atau update aplikasi dari browser HP.</p><ol id="pok"><li><i>1</i>Pakai Wi-Fi yang sama dengan TV.</li><li><i>2</i>Arahkan kamera HP ke kode ini.</li><li><i>3</i>Biarkan layar ini terbuka sampai selesai.</li></ol><p id="pst"></p><span class="b ye" data-f="parent2">Selesai</span></div></div>
 <div class="s" id="tema"><div class="in"><h1>Pilih tema</h1><span class="b" data-f="parent2">Selesai</span><div class="kt" data-f="pt" data-a="0"><img alt="" src="data:image/jpeg;base64,__PV0__"><b>Luar angkasa</b></div><div class="kt" data-f="pt" data-a="1"><img alt="" src="data:image/jpeg;base64,__PV1__"><b>Taman bunga</b></div><p>Tema dipakai di semua layar, termasuk halaman di HP.</p></div></div>
 <div class="s" id="edit"><div class="in"><div class="lk" id="el"><i class="d"></i><i class="d"></i><i class="x"></i><span>Langkah 3 dari 3</span></div><h1 id="ej"></h1><p id="ek"></p><div class="kt2"><span class="b" data-f="semua">Pilih semua</span><span class="b" data-f="selesai">Selesai</span></div></div><div class="scroll"><div id="editG"></div></div></div>
@@ -225,7 +223,7 @@ __SKY__
 <div class="s" id="pin"><div class="mid"><div class="kol"><div class="lk" id="pk" style="margin-bottom:16px"><i class="d"></i><i class="x"></i><i></i><span>Langkah 2 dari 3</span></div><h1 id="pt"></h1><p id="pd"></p><div class="dots"><u></u><u></u><u></u><u></u></div><p id="msg"></p></div><div class="pad" id="pad"></div></div></div>
 <div class="s" id="ask"><div class="mid"><div class="panel"><h1>Tutup KanalKu?</h1><p></p><span class="b ye" data-f="home">Lanjut nonton</span><span class="b" data-f="exit">Tutup</span></div></div></div>
 <div class="s" id="oops"><div class="mid"><div class="panel"><h1 id="ot"></h1><p id="od"></p><span class="b ye" data-f="back">Pilih yang lain</span></div></div></div>
-<div class="s" id="play"><div id="wait">Sebentar ya...</div><div id="cv"></div><div id="hud">__HUD__<div id="ht"></div><div id="hs"></div><div id="btns"><i data-t="prev"><svg viewBox="0 0 24 24"><path d="M18 5v14L8 12zM6 5v14"/></svg></i><i class="gd" data-t="play"><svg viewBox="0 0 24 24"><path id="pp" d="M8 5v14l11-7z"/></svg></i><i data-t="next"><svg viewBox="0 0 24 24"><path d="M6 5v14l10-7zM18 5v14"/></svg></i><u></u><i class="bi" id="bv" data-t="vol"><svg viewBox="0 0 24 24"><path class="isi" d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5z"/><path id="gv" d=""/></svg></i><span id="vol"><span id="vt0"><span id="vt1"><span id="vb"></span></span></span><span id="vn"></span></span><i class="bi" id="bq" data-t="cc"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M6.5 11.5h4M13.5 11.5h4M6.5 15h7M16.5 15h1"/></svg></i></div><div id="seek"><div class="bar"><div id="bar"></div></div></div></div></div>
+<div class="s" id="play"><div id="wait">Sebentar ya...</div><div id="cv"></div><div id="hud">__HUD__<div id="ht"></div><div id="hs"></div><div id="btns"><span class="tg"><i data-t="prev"><svg viewBox="0 0 24 24"><path d="M18 5v14L8 12zM6 5v14"/></svg></i><i class="gd" data-t="play"><svg viewBox="0 0 24 24"><path id="pp" d="M8 5v14l11-7z"/></svg></i><i data-t="next"><svg viewBox="0 0 24 24"><path d="M6 5v14l10-7zM18 5v14"/></svg></i></span><span class="ka"><span id="vol"><span id="vn"></span><span id="vt0"><span id="vt1"><span id="vb"></span></span></span></span><i class="bi" id="bv" data-t="vol"><svg viewBox="0 0 24 24"><path d="M3.5 9.5v5h3.4L12 18.8V5.2L6.9 9.5z"/><path id="gv" d=""/></svg></i><i class="bi" id="bq" data-t="cc"><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3.5"/><path d="M6.5 11.5h4M13.5 11.5h4M6.5 15h7M16.5 15h1"/></svg></i></span></div><div id="seek"><div class="bar"><div id="bar"></div></div></div></div></div>
 </div>
 <script>
 var App=(function(){
@@ -355,19 +353,17 @@ function huruf(a){if(a==='<')cQ=cQ.slice(0,-1);else if(cQ.length<40&&(a!==' '||(
 
 // ---- PIN, hanya untuk membuka menu orang tua ----
 var pinBuf='',pinCb=null,pinNow='',pinN=4;
-function askPin(t,d,cb,m,n){pinBuf='';pinN=n||4;var D=document.querySelector('.dots');D.innerHTML=new Array(pinN+1).join('<u></u>');cls(D,'pjg',pinN>4);pinCb=cb;$('pt').textContent=t;$('pd').textContent=d;$('msg').textContent=m||'';dots();$('pk').style.display=awalan&&!st.hasPin?'':'none';$('pad').querySelector('[data-a=b]').textContent=awalan?'Kembali':'Batal';show('pin',$('pad').children[4])}
+function askPin(t,d,cb,m){pinBuf='';pinCb=cb;$('pt').textContent=t;$('pd').textContent=d;$('msg').textContent=m||'';dots();$('pk').style.display=awalan&&!st.hasPin?'':'none';$('pad').querySelector('[data-a=b]').textContent=awalan?'Kembali':'Batal';show('pin',$('pad').children[4])}
 function dots(){[].forEach.call(document.querySelectorAll('.dots u'),function(u,i){cls(u,'x',i<pinBuf.length)})}
 function digit(n){if(pinBuf.length>=pinN)return;$('msg').textContent='';pinBuf+=n;dots();if(pinBuf.length===pinN)setTimeout(function(){var p=pinBuf;pinBuf='';if(cur!=='pin')return;dots();pinCb(p)},160)}
 function openParent(){load();cekL();if(!st.hasPin){newPin('');return}masukPin(parent)}
 function masukPin(cb){askPin('Menu orang tua','Masukkan PIN orang tua.',function(p){var r=JSON.parse(call('check',p));if(r.ok){pinNow=p;cb()}else $('msg').textContent=r.wait?'Terlalu banyak salah. Tunggu '+r.wait+' detik.':'PIN salah. Coba lagi.'})}
 function newPin(old,m){askPin('Buat PIN orang tua','Pilih 4 angka yang tidak diketahui anak. PIN ini menjaga menu orang tua.',function(a){askPin('Ulangi PIN','Masukkan 4 angka yang sama sekali lagi.',function(b){if(a===b&&call('setPin',old,a)==='true'){pinNow=a;if(awalan){edit();return}parent();$('note').textContent='PIN tersimpan.'}else newPin(old,'PIN tidak sama. Ulangi dari awal.')})},m)}
-function pemilik(){if(st.layanan&&st.layanan.pemilik){call('pemilik','');parent('#pm');$('note').textContent='Kode pemilik dilepas. Perangkat ini ikut berhenti bila KanalKu dihentikan.';return}
- askPin('Kode pemilik','Masukkan 8 angka milik pembuat KanalKu.',function(p){var r=call('pemilik',p);if(r==='ok'){parent('#pm');$('note').textContent='Kode diterima. Perangkat ini tetap jalan walaupun KanalKu dihentikan.'}else $('msg').textContent=r?'Terlalu banyak salah. Tunggu '+r+' detik.':'Kode salah. Coba lagi.'},'',8)}
 function pinBack(){if(awalan){show('awal');return}if(pinNow&&$('pt').textContent!=='Menu orang tua')parent();else home()}
 
 // ---- Menu orang tua ----
 function opts(f,a,v){return a.map(function(x){return'<span class="b'+(v===x[0]?' sel':'')+'" data-f="'+f+'" data-a="'+x[0]+'">'+x[1]+'</span>'}).join('')}
-function parent(f){load();stop();versi();var pm=st.layanan&&st.layanan.pemilik;$('pm').textContent=pm?'Perangkat pemilik':'Kode pemilik';cls($('pm'),'sel',pm);$('lims').innerHTML=opts('limit',[[30,'30 menit'],[60,'1 jam'],[90,'1,5 jam'],[120,'2 jam'],[0,'Bebas']],st.limit);
+function parent(f){load();stop();versi();$('lims').innerHTML=opts('limit',[[30,'30 menit'],[60,'1 jam'],[90,'1,5 jam'],[120,'2 jam'],[0,'Bebas']],st.limit);
  $('beds').innerHTML=opts('bed',[[19,'19.00'],[20,'20.00'],[21,'21.00'],[0,'Mati']],st.bed);$('anims').innerHTML='<span class="b'+(st.anim?' sel':'')+'" data-f="anim" data-a="'+(st.anim?0:1)+'">Latar bergerak: '+(st.anim?'hidup':'mati')+'</span>';
  $('note').textContent=st.left<0?'Tanpa batas waktu.':'Sisa hari ini: '+(st.left?mins(st.left):'habis')+'.';show('parent',$('parent').querySelector(f||'[data-f=home]'))}
 function tema(){load();[].forEach.call(document.querySelectorAll('.kt'),function(x,i){cls(x,'x',i===(st.tema||0))});show('tema',document.querySelectorAll('.kt')[st.tema||0])}
@@ -386,7 +382,7 @@ function qr(t){var S=29,m=[],r,c,i,j,k;for(r=0;r<S;r++){m.push([]);for(c=0;c<S;c
  var W=D.concat(E.slice(44)),n=0,up=true;for(c=S-1;c>0;c-=2){if(c===6)c--;for(i=0;i<S;i++){r=up?S-1-i:i;for(j=0;j<2;j++)if(m[r][c-j]===null){k=n<560?W[n>>3]>>(7-n%8)&1:0;n++;m[r][c-j]=k^((r+c-j)%2===0?1:0)}}up=!up}
  var P='';for(r=0;r<S;r++)for(c=0;c<S;c++)if(m[r][c])P+='M'+c+' '+r+'h1v1h-1z';return'<svg viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="#00205e" d="'+P+'"/></svg>'}
 function act(e){var a=e.getAttribute('data-a'),i=+e.getAttribute('data-i'),f=e.getAttribute('data-f');switch(f){
- case'item':pick(i);break;case'home':home();break;case'back':back();break;case'parent':openParent();break;case'newpin':newPin(pinNow);break;case'pemilik':pemilik();break;case'cari':cari();break;case'kanal':detail(det);break;case'huruf':huruf(a);break;case'hs':cS=i;play(det,feeds[det.id].items,i,'cari');break;case'coba':coba();break;case'd':var c=e.getAttribute('data-a');if(c==='x'){pinBuf=pinBuf.slice(0,-1);dots()}else if(c==='b')pinBack();else digit(c);break;
+ case'item':pick(i);break;case'home':home();break;case'back':back();break;case'parent':openParent();break;case'newpin':newPin(pinNow);break;case'cari':cari();break;case'kanal':detail(det);break;case'huruf':huruf(a);break;case'hs':cS=i;play(det,feeds[det.id].items,i,'cari');break;case'coba':coba();break;case'd':var c=e.getAttribute('data-a');if(c==='x'){pinBuf=pinBuf.slice(0,-1);dots()}else if(c==='b')pinBack();else digit(c);break;
  case'all':acak();break;
  case'ep':epAt=i;play(det,feeds[det.id].items,i,'detail');break;
  case'anim':call(f,a);parent('[data-f=anim]');break;case'tema':tema();break;case'pt':call('opt','tema',a);load();tema();break;
@@ -438,13 +434,13 @@ function prog(){try{var d=pl.getDuration(),t=to>=0?to:pl.getCurrentTime();$('bar
 function paused(){if(want&&Date.now()-wantT<3000)return want===2;return ps===2||ps===0||ps===5}
 function hide(){clearTimeout(hudT);clearInterval(uiT);cls($('play'),'buka',false);buka('');size();sel='play'}
 function hud(ms){if(!open()){cls($('play'),'buka',true);size()}prog();mark();clearTimeout(hudT);clearInterval(uiT);uiT=setInterval(function(){prog();info()},250);if(ms)hudT=setTimeout(function(){if(!paused()&&!menuOn())hide()},ms)}
-function mark(){var p=paused();[].forEach.call($('btns').querySelectorAll('i'),function(x){var t=x.getAttribute('data-t');if(t==='prev'||t==='next')x.style.display=item.list?'':'none';cls(x,'f',(p||panel)&&t===(panel||sel))});var kanan=$('btns').offsetWidth+86+'px';$('ht').style.right=$('hs').style.right=kanan;$('pp').setAttribute('d',p?'M8 5v14l11-7z':'M7 5h3v14H7zM14 5h3v14h-3z');info()}
+function mark(){var p=paused();[].forEach.call($('btns').querySelectorAll('i'),function(x){var t=x.getAttribute('data-t');if(t==='prev'||t==='next')x.style.display=item.list?'':'none';cls(x,'f',(p||panel)&&t===(panel||sel))});var L=$('btns').offsetWidth,T=$('btns').children[0].offsetWidth,h=$('app').classList.contains('hp');$('ht').style.right=$('hs').style.right=(L+T)/2+30+'px';$('vt0').style.width=Math.max(80,Math.min(180,(L-T)/2-$('btns').children[1].offsetWidth-(h?220:170)))+'px';$('pp').setAttribute('d',p?'M8 5v14l11-7z':'M7 5h3v14H7zM14 5h3v14h-3z');info()}
 // ---- Subtitle ----
 var panel='',bisu=false,ulangT=0,ccM=0;
 function menuOn(){return!!panel}
 function buka(p){panel=p;clearTimeout(volD);cls($('play'),'suara',p==='vol')}
 function subs(){try{return pl.getOption('captions','tracklist')||[]}catch(e){return[]}}
-function info(){cls($('bq'),'hi',!!st.cc);if(ccM>Date.now())$('hs').textContent=st.cc?'Subtitle menyala':'Subtitle mati';cls($('bv'),'pi',panel==='vol');cls($('bv'),'sn',bisu&&panel!=='vol');$('gv').setAttribute('d',bisu||!st.vol?'M16 9.5l5 5M21 9.5l-5 5':st.vol<50?'M15.5 9.2a4 4 0 0 1 0 5.6':'M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.6 7.6 0 0 1 0 10.8');
+function info(){cls($('bq'),'hi',!!st.cc);if(ccM>Date.now())$('hs').textContent=st.cc?'Subtitle menyala':'Subtitle mati';cls($('bv'),'sn',bisu);$('gv').setAttribute('d',bisu||!st.vol?'M16 9.5l5 5M21 9.5l-5 5':st.vol<50?'M15.4 9.2a4 4 0 0 1 0 5.6':'M15.4 9.2a4 4 0 0 1 0 5.6M18.4 6.5a7.7 7.7 0 0 1 0 11');
  if(st.cc&&seenPlay&&Date.now()-ccT>4000&&Date.now()-ccT<9000&&!subs().length)$('hs').textContent='Video ini tidak punya subtitle';}
 // Bahasa Indonesia dulu, lalu bahasa pertama yang tersedia.
 function caption(){if(!pl||!pl.setOption)return;try{if(!st.cc){pl.setOption('captions','track',{});pl.unloadModule('captions');return}

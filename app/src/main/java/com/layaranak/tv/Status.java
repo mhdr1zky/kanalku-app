@@ -5,8 +5,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -19,7 +17,6 @@ public class Status {
     static final String[] SUMBER = {
         "https://raw.githubusercontent.com/triresal/kanalku-status/main/status.txt",
         "https://api.github.com/repos/triresal/kanalku-status/contents/status.txt"};
-    private static final String GARAM = "f40ce472c9981b64cb85d7f3ddc321f2", SIDIK = "a95267d48b526072986665973761f4f1bb0eb221";
     /** File yang tidak terbaca padahal internet jalan masih ditoleransi selama ini. */
     static final long TOLERANSI = 24 * 3600000L;
 
@@ -40,30 +37,8 @@ public class Status {
         return new String[]{k, p.length() > 140 ? p.substring(0, 140) : p};
     }
 
-    public synchronized boolean pemilik() { return "1".equals(s.get("pemilik")); }
-
-    /** Kode pemilik mengecualikan perangkat ini. Kode kosong mencabutnya. */
-    public synchronized String pemilik(String kode, long now) {
-        if (kode == null || kode.isEmpty()) { s.put("pemilik", "0"); return "ok"; }
-        long w = (num("pmKunci") - now + 999) / 1000;
-        if (w > 0) return String.valueOf(Math.min(60, w));
-        if (cocok(kode)) { s.put("pemilik", "1"); s.put("pmSalah", "0"); return "ok"; }
-        long f = num("pmSalah") + 1;
-        if (f >= 5) { s.put("pmKunci", String.valueOf(now + 60000)); f = 0; }
-        s.put("pmSalah", String.valueOf(f));
-        return "";
-    }
-
-    protected boolean cocok(String kode) {
-        try {
-            byte[] g = new byte[GARAM.length() / 2];
-            for (int i = 0; i < g.length; i++) g[i] = (byte) Integer.parseInt(GARAM.substring(i * 2, i * 2 + 2), 16);
-            StringBuilder h = new StringBuilder();
-            for (byte b : SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1").generateSecret(new PBEKeySpec(kode.toCharArray(), g, 60000, 160)).getEncoded())
-                h.append(String.format("%02x", b));
-            return SIDIK.contentEquals(h);
-        } catch (Exception e) { return false; }
-    }
+    /** Perangkat pembuat yang sudah dikecualikan sejak sebelum versi publik. Tidak ada cara menambah perangkat lain. */
+    private boolean pemilik() { return "1".equals(s.get("pemilik")); }
 
     public synchronized boolean berhenti(long now) {
         if (pemilik()) return false;
@@ -108,7 +83,7 @@ public class Status {
     }
 
     public JSONObject isi(long now) throws JSONException {
-        return new JSONObject().put("stop", berhenti(now)).put("pesan", pesan()).put("pemilik", pemilik())
+        return new JSONObject().put("stop", berhenti(now)).put("pesan", pesan())
             .put("gagal", gagal).put("isi", s.get("stIsi") == null ? "" : s.get("stIsi")).put("kapan", num("stKapan"))
             .put("sumber", new org.json.JSONArray(java.util.Arrays.asList(SUMBER)));
     }

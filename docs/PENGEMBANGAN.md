@@ -43,7 +43,6 @@ Aplikasi membaca `status.txt` di repositori publik [kanalku-status](https://gith
 - Isi `aktif`: aplikasi berjalan.
 - Isi `berhenti`: layar "KanalKu sedang istirahat" muncul di semua perangkat, biasanya dalam 5-10 menit. Baris kedua menjadi pesannya.
 - File tidak terbaca padahal internet jalan: aplikasi berhenti setelah 24 jam.
-- Perangkat dengan **kode pemilik** (Orang tua > Kode pemilik) tetap jalan.
 
 Alamat filenya ada di `Status.java`.
 
