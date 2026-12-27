@@ -1,6 +1,6 @@
 """Memeriksa kunci YouTube Data API dari variabel KUNCI_API. Kuncinya tidak pernah ditulis ke log.
 
-Dipakai oleh alur rilis di GitHub Actions. Memakai sekitar 13 unit jatah harian."""
+Dipakai oleh alur rilis di GitHub Actions. Memakai sekitar 14 unit dan 1 jatah pencarian jatah harian."""
 import json,os,sys,urllib.error,urllib.parse,urllib.request
 K=os.environ['KUNCI_API'].strip()
 def minta(q,tajuk):
@@ -33,3 +33,5 @@ k=minta('channels?part=snippet&id=UCV2jNjJEtO0Hr3b1Es3xPJg',T)
 nama='' if isinstance(k,str) or not k.get('items') else k['items'][0]['snippet'].get('customUrl','')
 c=minta('channels?part=snippet&forHandle='+urllib.parse.quote(nama),T) if nama else 'tanpa nama @'
 print('::notice title=Nama kanal::'+(c if isinstance(c,str) else '%s: %d kanal ditemukan.'%(nama,len(c.get('items',[])))))
+s=minta('search?part=snippet&type=channel&maxResults=10&safeSearch=strict&regionCode=ID&relevanceLanguage=id&q=nussa',T)
+print('::notice title=Cari kanal::'+('ditolak '+s if isinstance(s,str) else '%d kanal: %s'%(len(s.get('items',[])),', '.join(x['snippet']['title'] for x in s['items'][:4]))))

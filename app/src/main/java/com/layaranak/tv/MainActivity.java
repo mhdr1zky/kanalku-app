@@ -153,6 +153,21 @@ public class MainActivity extends Activity {
         if (cmd.equals("addTime")) { core.addTime(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("remove")) { core.remove(a); return "true"; }
         if (cmd.equals("setuju")) { core.setujui(); return "true"; }
+        if (cmd.equals("carikanal")) {
+            final String q = a;
+            pool.execute(new Runnable() { public void run() {
+                js("App.temuan(" + JSONObject.quote(q) + "," + JSONObject.quote(feed.cari(q)) + ")");
+            }});
+            return "true";
+        }
+        if (cmd.equals("tambah")) {
+            JSONObject o = new JSONObject(b);
+            if (!a.matches("UU[\\w-]{22}")) return "false";
+            String t = o.optString("title").trim();
+            boolean ok = core.add("list", a, t.isEmpty() ? "Kanal" : t.length() > 90 ? t.substring(0, 90) : t, "");
+            feed.icon(a, o.optString("icon"), System.currentTimeMillis());
+            return String.valueOf(ok);
+        }
         if (cmd.equals("tampil")) return String.valueOf(core.tampil(a, b.equals("1")));
         if (cmd.equals("bed")) { core.setBed(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("mark")) { int i = b.indexOf(' '); core.mark(a, b.substring(0, i), Integer.parseInt(b.substring(i + 1))); return "true"; }

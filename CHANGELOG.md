@@ -6,10 +6,10 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 Versi publik pertama.
 
-- Orang tua memilih sendiri dari 30 kanal anak, lalu bisa menambah kanal, playlist, atau video lewat HP.
+- Orang tua memilih sendiri dari 30 kanal anak, lalu bisa menambah kanal dengan mengetik namanya, atau menambah kanal, playlist, dan video lewat HP.
 - Persetujuan orang tua, kebijakan privasi, dan menu yang dikunci PIN.
 - Batas waktu nonton per hari dan jam tidur.
-- Putar acak dan pencarian di dalam kanal.
+- Putar acak, kontrol di tengah, dan pencarian di dalam kanal.
 - Volume dan subtitle di dalam bilah kontrol, tanpa menutupi video.
 - Tema luar angkasa dan taman bunga.
 - Daftar video lewat YouTube Data API, tanpa Shorts, dan pemutar mode privasi.

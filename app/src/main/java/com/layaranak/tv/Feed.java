@@ -68,6 +68,9 @@ public class Feed {
         c.setRequestProperty("User-Agent", paket);
         c.setRequestProperty("X-Android-Package", paket);
         c.setRequestProperty("X-Android-Cert", sidik);
+        int r = c.getResponseCode();
+        if (r == 404) throw new java.io.FileNotFoundException();
+        if (r != 200) throw new IOException(String.valueOf(r));
         return text(c.getInputStream());
     }
 
@@ -190,6 +193,52 @@ public class Feed {
 
     private static int angka(JSONObject o, String k) {
         try { return Integer.parseInt(o.optString(k, "0")); } catch (NumberFormatException e) { return 0; }
+    }
+
+    // ---- Mencari kanal baru dari menu orang tua ----
+    private final java.util.Map<String, String> temuan = new java.util.HashMap<String, String>();
+
+    /** {items:[{id, title, handle, icon}], habis, gagal}. Awalan @ hanya memeriksa nama itu dan tidak memakai jatah pencarian,
+        yang hanya 100 kali sehari untuk semua pengguna. */
+    public synchronized String cari(String q) {
+        q = q.trim().toLowerCase(java.util.Locale.US).replaceAll("\\s+", " ");
+        if (temuan.containsKey(q)) return temuan.get(q);
+        boolean nama = q.startsWith("@"), habis = false, gagal = false;
+        JSONArray out = new JSONArray();
+        Set<String> ada = new HashSet<String>();
+        String h = q.replaceAll("[@ ]", "");
+        try {
+            try {
+                if (h.length() > 2) masuk(out, ada, new JSONObject(api("channels?part=snippet&forHandle=" + e("@" + h))).optJSONArray("items"));
+                if (!nama) {
+                    JSONArray a = new JSONObject(api("search?part=snippet&type=channel&maxResults=10&safeSearch=strict&regionCode=ID&relevanceLanguage=id&q=" + e(q))).optJSONArray("items");
+                    StringBuilder b = new StringBuilder();
+                    for (int i = 0; a != null && i < a.length(); i++) {
+                        JSONObject x = a.getJSONObject(i).optJSONObject("id");
+                        String c = x == null ? "" : x.optString("channelId");
+                        if (c.matches("UC[\\w-]{22}")) b.append(b.length() == 0 ? "" : ",").append(c);
+                    }
+                    if (b.length() > 0) {
+                        JSONArray d = new JSONObject(api("channels?part=snippet&maxResults=50&id=" + e(b.toString()))).optJSONArray("items");
+                        // Jawaban channels tidak berurutan, jadi disusun lagi menurut hasil pencarian.
+                        for (String c : b.toString().split(",")) for (int i = 0; d != null && i < d.length(); i++)
+                            if (d.getJSONObject(i).getString("id").equals(c)) masuk(out, ada, new JSONArray().put(d.getJSONObject(i)));
+                    }
+                }
+            } catch (IOException x) { habis = "403".equals(x.getMessage()) || "429".equals(x.getMessage()); gagal = !habis; }
+            String r = new JSONObject().put("items", out).put("habis", habis).put("gagal", gagal).toString();
+            if (!habis && !gagal) temuan.put(q, r);
+            return r;
+        } catch (JSONException x) { return "{\"items\":[],\"gagal\":true}"; }
+    }
+
+    private static void masuk(JSONArray out, Set<String> ada, JSONArray a) throws JSONException {
+        for (int i = 0; a != null && i < a.length(); i++) {
+            JSONObject k = rapikan(a.getJSONObject(i));
+            String id = k.getString("id");
+            if (!id.matches("UC[\\w-]{22}") || !ada.add(id)) continue;
+            out.put(k.put("id", "UU" + id.substring(2)).put("handle", a.getJSONObject(i).getJSONObject("snippet").optString("customUrl")));
+        }
     }
 
     private long ikonGagal;
