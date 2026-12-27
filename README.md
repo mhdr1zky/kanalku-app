@@ -68,7 +68,6 @@ KanalKu tidak meminta nama, foto, lokasi, atau akun anak. PIN, daftar kanal, dan
 
 ## Rencana
 
-- [ ] Mendaftarkan KanalKu sebagai aplikasi anak di layanan YouTube API
 - [ ] Menyembunyikan video tertentu dari kanal yang dipilih
 - [ ] Mencadangkan dan memulihkan kanal serta pengaturan
 - [ ] Riwayat tontonan untuk orang tua
