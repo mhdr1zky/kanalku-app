@@ -50,7 +50,7 @@ Belum ada yang tampil sampai orang tua memilihnya.
 | | | | | | |
 | --- | --- | --- | --- | --- | --- |
 | Riko The Series | Nussa | Omar & Hana | KABI | Hafiz & Hafizah | JunyTony |
-| Domikado | Kinderflix | Bing | Blippi | Yufid Kids | Dongeng Kita |
+| Domikado | Kinderflix | Bing | Blippi | Yufid Kids | ARPO Si Robot |
 | Syamil Dodo | Diva The Series | Kastari Sentra | Robocar Poli | Tayo | BabyBus |
 | Riri | Shimajiro | Uwa and Friends | Baba Lili Tata | Cocobi | Pocoyo |
 | Pororo | Baby Shark | Super Wings | Polisi Labrador | Leo si Truk | Nat Geo Kids |
