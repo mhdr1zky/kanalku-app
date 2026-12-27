@@ -335,7 +335,9 @@ function near(){var f=det&&feeds[det.id],g=$('detailG');if(!f||!f.items.length||
 // Setelah gagal, halaman berikutnya baru diminta lagi 30 detik kemudian.
 function lanjut(f){return f.next&&!(f.tunda>Date.now())}
 function more(id,r){var f=feeds[id];if(!f){got(id,r);return}var n=JSON.parse(r),a=n.items.filter(function(v){return!f.items.some(function(x){return x.id===v.id})}),k=f.items.length;
- f.busy=0;f.next=n.next;f.tunda=n.gagal?Date.now()+30000:0;f.items=f.items.concat(a);
+ f.busy=0;f.next=n.next;f.tunda=n.gagal?Date.now()+30000:0;
+ // Kanal yang jarang punya video anak: berhenti sebentar setiap 4 halaman hampir kosong, supaya hemat jatah.
+ if(a.length<4&&!n.gagal){f.tipis=(f.tipis||0)+1;if(f.tipis%4===0)f.tunda=Date.now()+30000}f.items=f.items.concat(a);
  if(cur==='cari'&&det&&det.id===id){hasil(k||0);sisa();return}
  if(cur!=='detail'||!det||det.id!==id)return;$('lagi').textContent='';if($('ujung'))$('ujung').insertAdjacentHTML('beforebegin',tiles(a,k));imgs();near()}
 function tiles(a,k){return a.map(function(v,i){i+=k;return'<div class="e" data-f="ep" data-i="'+i+'"><div class="pic" style="background:'+CC[i%CC.length]+'"></div><span>'+esc(v.title)+'</span></div>'}).join('')}

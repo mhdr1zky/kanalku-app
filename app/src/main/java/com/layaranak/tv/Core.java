@@ -11,9 +11,12 @@ public class Core {
     public interface Store { String get(String key); void put(String key, String value); }
     public interface Clock { long now(); String day(); int hour(); }
 
+    /** Kok Bisa? bukan kanal anak; sejak versi publik diganti JunyTony. */
+    private static final String KOK = "UUu0yQD7NFMyLu_-TmKa4Hqg", JUNY = "UUoYh-X5duMgdW9-Y_EMtujg";
+
     /** Isi bawaan versi lama yang tidak dipakai lagi. */
     private static final java.util.Set<String> RETIRED = new java.util.HashSet<String>(java.util.Arrays.asList(
-        "UUmvt6nTpB0nOEtfZY1Jgp2g", "UUJbdY_Fwg5FCBexa6RkQ3vg", "UUNHOXLWFpOzW4_eqDWo7GjA",
+        KOK, "UUmvt6nTpB0nOEtfZY1Jgp2g", "UUJbdY_Fwg5FCBexa6RkQ3vg", "UUNHOXLWFpOzW4_eqDWo7GjA",
         "PLgcy-23oZnOA4Z-bO4vQH02K0rGPF0TmJ", "eLBUZyz9t3g", "RpJtY7TIRyw",
         "AbRwjmfptbI", "Ah8na1jN_3g", "PLgcy-23oZnODTPj3J3m9q2oKbnBKXmlTq",
         "aqz-KE-bpKQ", "SkVqJ1SGeL0", "WhWc3b3KhnY"));
@@ -25,8 +28,8 @@ public class Core {
         this.s = s; this.c = c;
         String ver = s.get("ver");
         // Pemasangan baru: 30 kanal bawaan belum tampil sampai orang tua memilihnya.
-        if (ver == null && s.get("items") == null) { s.put("items", starter(true)); s.put("ver", "4"); }
-        else if (!"3".equals(ver) && !"4".equals(ver)) {
+        if (ver == null && s.get("items") == null) { s.put("items", starter(true)); s.put("ver", "5"); }
+        else if (!"3".equals(ver) && !"4".equals(ver) && !"5".equals(ver)) {
             JSONArray old = s.get("items") == null ? new JSONArray() : items();
             s.put("items", starter(false));
             try {
@@ -49,6 +52,7 @@ public class Core {
             } catch (JSONException e) { /* biarkan daftar lama */ }
             s.put("ver", "4");
         }
+        if ("4".equals(s.get("ver"))) { ganti(); s.put("ver", "5"); }
     }
 
     private long num(String k, long d) {
@@ -247,7 +251,7 @@ public class Core {
         {"Fjhhxye7eGjWXHfvQIAH0Q", "Omar & Hana"},
         {"G1ziXB8Sk-soy8wcx1kAGA", "KABI"},
         {"aOx8yridM7ScMmdMKLxWGA", "Hafiz & Hafizah"},
-        {"u0yQD7NFMyLu_-TmKa4Hqg", "Kok Bisa?"},
+        {"oYh-X5duMgdW9-Y_EMtujg", "JunyTony"},
         {"mPQg5UG8YpnkdeixjgwKsg", "Domikado"},
         {"dd9POu1PHwW7k8oiuWPweQ", "Kinderflix"},
         {"qjySA1xjDeJXXFrFgOiihQ", "Bing"},
@@ -277,6 +281,27 @@ public class Core {
     static boolean bawaan(String id) {
         for (String[] x : CHANNELS) if (("UU" + x[0]).equals(id)) return true;
         return false;
+    }
+
+    /** Kok Bisa? diganti JunyTony di urutan yang sama, dengan pilihan tampil yang sama. */
+    private void ganti() {
+        try {
+            JSONArray a = items(), b = new JSONArray();
+            JSONObject lama = null;
+            boolean ada = false;
+            for (int i = 0; i < a.length(); i++) {
+                String id = a.getJSONObject(i).getString("id");
+                if (id.equals(KOK)) lama = a.getJSONObject(i);
+                if (id.equals(JUNY) && !a.getJSONObject(i).optBoolean("sembunyi")) ada = true;
+            }
+            for (int i = 0; i < a.length(); i++) {
+                String id = a.getJSONObject(i).getString("id");
+                if (id.equals(JUNY) && !ada && lama != null) continue;
+                if (!id.equals(KOK)) { b.put(a.getJSONObject(i)); continue; }
+                if (!ada) b.put(bawaan(new String[]{JUNY.substring(2), "JunyTony"}, lama.optBoolean("sembunyi")));
+            }
+            s.put("items", b.toString());
+        } catch (JSONException e) { /* biarkan daftar lama */ }
     }
 
     private static JSONObject bawaan(String[] x, boolean sembunyi) throws JSONException {

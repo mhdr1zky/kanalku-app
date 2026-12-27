@@ -12,7 +12,7 @@ Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk 
 ## Untuk ayah bunda
 
 - **Pilih kanalnya sendiri.** Mulai dari 30 kanal anak, lalu tambah kanal anak lain dengan mengetik namanya di TV, atau tambah kanal, playlist, dan video lewat HP.
-- **Hanya kanal anak yang bisa ditambah.** KanalKu memeriksa penanda "dibuat untuk anak" dari YouTube. Penanda ini membantu, tetapi tidak menggantikan pengawasan orang tua.
+- **Hanya video untuk anak.** Kanal dan setiap videonya diperiksa. Yang tampil hanya video yang ditandai "dibuat untuk anak" di YouTube. Penanda ini membantu, tetapi tidak menggantikan pengawasan orang tua.
 - **Batasi waktu nonton.** Atur lama menonton per hari dan jam tidur. Saat waktunya habis, layar menutup sendiri.
 - **Kunci dengan PIN.** Anak tidak bisa mengubah kanal dan pengaturan.
 - **Tanpa akun dan tanpa iklan dari KanalKu.** Video diputar oleh pemutar YouTube, jadi iklan dari YouTube masih mungkin muncul.
@@ -49,7 +49,7 @@ Belum ada yang tampil sampai orang tua memilihnya.
 
 | | | | | | |
 | --- | --- | --- | --- | --- | --- |
-| Riko The Series | Nussa | Omar & Hana | KABI | Hafiz & Hafizah | Kok Bisa? |
+| Riko The Series | Nussa | Omar & Hana | KABI | Hafiz & Hafizah | JunyTony |
 | Domikado | Kinderflix | Bing | Blippi | Yufid Kids | Dongeng Kita |
 | Syamil Dodo | Diva The Series | Kastari Sentra | Robocar Poli | Tayo | BabyBus |
 | Riri | Shimajiro | Uwa and Friends | Baba Lili Tata | Cocobi | Pocoyo |
