@@ -175,6 +175,13 @@ public class Core {
         try { return new JSONArray(s.get("items")); } catch (JSONException e) { return new JSONArray(); }
     }
 
+    public synchronized java.util.List<String> ids() {
+        java.util.List<String> r = new java.util.ArrayList<String>();
+        JSONArray a = items();
+        for (int i = 0; i < a.length(); i++) r.add(a.optJSONObject(i).optString("id"));
+        return r;
+    }
+
     /** Mengembalikan false bila sudah ada. */
     public synchronized boolean add(String type, String id, String title, String thumb) {
         try {

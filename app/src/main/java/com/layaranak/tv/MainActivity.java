@@ -175,7 +175,7 @@ public class MainActivity extends Activity {
             String c = feed.cachedIcon(id, System.currentTimeMillis());
             if (c != null) return c;
             pool.execute(new Runnable() { public void run() {
-                js("App.icon(" + JSONObject.quote(id) + "," + JSONObject.quote(feed.loadIcon(id, System.currentTimeMillis())) + ")");
+                js("App.icon(" + JSONObject.quote(id) + "," + JSONObject.quote(feed.loadIcon(id, core.ids(), System.currentTimeMillis())) + ")");
             }});
             return "";
         }

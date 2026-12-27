@@ -339,19 +339,19 @@ function acak(){var x=det,f=feeds[x.id],E=f?f.items:[],P=E.map(function(v,i){ret
 function back(){if(from==='detail'&&det)detail(det);else if(from==='cari'&&det)cari(1);else home()}
 
 // ---- Cari di dalam kanal: hanya dari daftar video kanal itu ----
-var cQ='',cH=[],cN=0,cM=0,cD=null,cS=null;
+var cQ='',cH=[],cN=0,cM=0,cD=null,cS=null,cariT=0;
 function polos(s){s=s.toLowerCase();return(s.normalize?s.normalize('NFD').replace(/[\u0300-\u036f]/g,''):s).replace(/[^a-z0-9]+/g,' ')}
 function cari(balik){if(blocked())return;if(!balik||cD!==det.id){cQ='';cS=null}cD=det.id;cM=0;$('ct').textContent=det.title;setY($('cariG'),0);show('cari',$('papan').firstChild);hasil();if(balik&&cS!=null){var e=$('cariG').querySelector('[data-i="'+cS+'"]');if(e)focus(e)}sisa()}
 function hasil(tambah){var f=feeds[det.id],E=f?f.items:[],q=polos(cQ).trim(),K=q?q.split(' '):[],G=$('cariG'),n=0,h='',mulai=tambah?cN:0;
  if(!tambah){cH=[];cN=0}$('cq').textContent=cQ.length>17?cQ.slice(-17):cQ;
  if(K.length)for(var i=tambah||0;i<E.length;i++){var t=E[i].p||(E[i].p=' '+polos(E[i].title));if(K.every(function(k){return t.indexOf(k)>=0}))cH.push(i)}
  for(n=cN;n<cH.length&&n<60;n++){var v=E[cH[n]];h+='<div class="h" data-f="hs" data-i="'+cH[n]+'"><div class="pic" style="background:'+CC[n%CC.length]+'">'+img('https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg')+'</div><span>'+esc(v.title)+'</span></div>'}cN=n>cN?n:cN;
- var muat=f&&(lanjut(f)||f.busy)&&cM<40,info=!f?'Mengambil daftar video...':!K.length?(muat?'Memuat daftar: ':'')+E.length+' video':cH.length?(cH.length>60?'60 dari ':'')+cH.length+' video ditemukan'+(muat?', masih mencari...':''):muat?'Masih mencari...':'';$('cn').textContent=info;
+ var muat=f&&K.length&&(lanjut(f)||f.busy)&&cM<10,info=!f?'Mengambil daftar video...':!K.length?E.length+' video terbaru':cH.length?(cH.length>60?'60 dari ':'')+cH.length+' video ditemukan'+(muat?', masih mencari...':''):muat?'Masih mencari...':'';$('cn').textContent=info;
  var P=!K.length?'Ketik judul video yang dicari.':cH.length?'':muat||!f?'':'Tidak ada video dengan kata itu. Coba kata lain.';
  if(!tambah||!mulai){var on=foc&&G.contains(foc);G.innerHTML=(P?'<p>'+P+'</p>':h)+'<div style="clear:both"></div>';if(!tambah)setY(G,0);if(on)focus($('papan').firstChild)}else if(h)G.lastChild.insertAdjacentHTML('beforebegin',h)}
-// Halaman daftar berikutnya dimuat bertahap selama layar cari terbuka.
-function sisa(){var f=feeds[det.id];if(cur!=='cari'||!f||f.busy||!lanjut(f)||cM>=40)return;var id=det.id;cM++;f.busy=1;setTimeout(function(){call('more',id,f.next)},cM>1?350:0)}
-function huruf(a){if(a==='<')cQ=cQ.slice(0,-1);else if(cQ.length<40&&(a!==' '||(cQ&&cQ.slice(-1)!==' ')))cQ+=a.toLowerCase();hasil()}
+// Video lama baru dimuat setelah ada yang diketik, paling banyak 10 halaman (500 video), supaya hemat jatah harian.
+function sisa(){var f=feeds[det.id];if(cur!=='cari'||!f||f.busy||!lanjut(f)||cM>=10||polos(cQ).trim().length<2)return;var id=det.id;cM++;f.busy=1;setTimeout(function(){call('more',id,f.next)},cM>1?350:0)}
+function huruf(a){if(a==='<')cQ=cQ.slice(0,-1);else if(cQ.length<40&&(a!==' '||(cQ&&cQ.slice(-1)!==' ')))cQ+=a.toLowerCase();hasil();clearTimeout(cariT);cariT=setTimeout(function(){if(cur==='cari')sisa()},700)}
 
 // ---- PIN, hanya untuk membuka menu orang tua ----
 var pinBuf='',pinCb=null,pinNow='',pinN=4;
