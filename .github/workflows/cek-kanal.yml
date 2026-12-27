@@ -1,0 +1,17 @@
+name: Periksa kanal
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kanal:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 alat/cek_kanal.py
+        env:
+          KUNCI_API: ${{ secrets.KUNCI_API }}
