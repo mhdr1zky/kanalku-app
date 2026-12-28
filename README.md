@@ -82,13 +82,6 @@ KanalKu tidak meminta nama, foto, lokasi, atau akun anak. PIN, daftar kanal, dan
 
 ## Rencana
 
-Versi 1.1:
-
-- [ ] Menghitung jumlah perangkat yang aktif per hari. Hanya jumlahnya, tanpa nama, ID perangkat, atau tontonan anak, dan akan dijelaskan di kebijakan privasi
-- [ ] Membatasi pencarian kanal per perangkat per hari, supaya jatah YouTube cukup untuk semua
-
-Berikutnya:
-
 - [ ] Mencadangkan dan memulihkan kanal serta pengaturan
 - [ ] Riwayat tontonan untuk orang tua
 - [ ] Profil untuk setiap anak

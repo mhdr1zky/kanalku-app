@@ -49,11 +49,3 @@ Alamat filenya ada di `Status.java`.
 ## Kunci YouTube Data API
 
 Simpan kunci di `app/src/main/assets/kunci-api.txt` sebelum membuat APK. File ini tidak ikut diunggah. Batasi kuncinya di Google Cloud untuk paket `com.layaranak.tv` dengan sidik SHA-1 kunci rilis, dan hanya untuk YouTube Data API v3. Jatah hariannya dipakai bersama oleh semua pemasangan.
-
-## Rencana 1.1: penghitung perangkat aktif
-
-- Berkas kecil `hadir.txt` ditaruh sebagai aset di Releases repo `kanalku-status`. GitHub menghitung unduhan aset (`download_count`).
-- Saat dibuka, aplikasi mengambil berkas itu paling banyak sekali sehari. Tanggal terakhir hanya disimpan di perangkat. Tidak ada ID atau data lain yang dikirim, dan gagal mengambil tidak memengaruhi aplikasi.
-- Jumlah aktif harian = selisih `download_count` dari hari sebelumnya, dicatat otomatis setiap hari lewat Actions.
-- Sebelum dirilis: perbarui PRIVASI.md dan layar Privasi, dan pastikan setiap pengambilan memang menambah hitungan.
-- Batasannya: versi 1.0 tidak terhitung, dan perangkat yang tidak dibuka tidak terlihat.
