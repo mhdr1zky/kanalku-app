@@ -211,28 +211,58 @@ public class Core {
         } catch (JSONException e) { throw new RuntimeException(e); }
     }
 
-    // ---- Video yang disembunyikan orang tua, paling banyak 2000 ----
-    public synchronized JSONArray tutup() {
-        JSONArray r = new JSONArray();
-        String v = s.get("tutup");
-        if (v != null) for (String x : v.split(" ")) if (!x.isEmpty()) r.put(x);
+    // ---- Video yang diblokir dari halaman kanal, terbaru di depan, paling banyak 1000: [{id, title, kanal, hari}] ----
+    // Judul dari YouTube hanya boleh disimpan 30 hari, jadi harinya dicatat supaya bisa diperbarui.
+    static final int MAKS_BLOKIR = 1000;
+
+    private long hari() { return c.now() / 86400000L; }
+
+    public synchronized JSONArray blokiran() {
+        String v = s.get("blokir");
+        try {
+            JSONArray a = v == null ? new JSONArray() : new JSONArray(v);
+            for (int i = 0; i < a.length(); i++) if (hari() - a.getJSONObject(i).optLong("hari") >= 30) a.getJSONObject(i).put("title", "");
+            return a;
+        } catch (JSONException e) { return new JSONArray(); }
+    }
+
+    public synchronized JSONArray idBlokir() {
+        JSONArray a = blokiran(), r = new JSONArray();
+        for (int i = 0; i < a.length(); i++) r.put(a.optJSONObject(i).optString("id"));
         return r;
     }
 
-    /** ids dipisah koma. on = sembunyikan, selain itu tampilkan lagi. */
-    public synchronized void setTutup(String ids, boolean on) {
-        java.util.LinkedHashSet<String> l = new java.util.LinkedHashSet<String>();
-        String v = s.get("tutup");
-        if (v != null) for (String x : v.split(" ")) if (!x.isEmpty()) l.add(x);
-        for (String x : ids.split(",")) {
-            if (!x.matches("[\\w-]{11}")) continue;
-            l.remove(x);
-            if (on) l.add(x);
+    public synchronized boolean blokir(String id, String title, String kanal) throws JSONException {
+        if (!id.matches("[\\w-]{11}")) return false;
+        JSONArray a = blokiran(), r = new JSONArray().put(new JSONObject().put("id", id)
+            .put("title", title.length() > 120 ? title.substring(0, 120) : title).put("kanal", kanal).put("hari", hari()));
+        for (int i = 0; i < a.length() && r.length() < MAKS_BLOKIR; i++) if (!a.getJSONObject(i).getString("id").equals(id)) r.put(a.get(i));
+        s.put("blokir", r.toString());
+        return true;
+    }
+
+    /** id kosong = tampilkan semua lagi. */
+    public synchronized void bukaBlokir(String id) throws JSONException {
+        JSONArray a = blokiran(), r = new JSONArray();
+        for (int i = 0; !id.isEmpty() && i < a.length(); i++) if (!a.getJSONObject(i).getString("id").equals(id)) r.put(a.get(i));
+        s.put("blokir", r.toString());
+    }
+
+    /** Video yang judulnya sudah disimpan 25 hari atau lebih, paling banyak 50. */
+    public synchronized java.util.List<String> judulLama() {
+        java.util.List<String> r = new java.util.ArrayList<String>();
+        JSONArray a = blokiran();
+        for (int i = 0; i < a.length() && r.size() < 50; i++) if (hari() - a.optJSONObject(i).optLong("hari") >= 25) r.add(a.optJSONObject(i).optString("id"));
+        return r;
+    }
+
+    public synchronized void judulBaru(java.util.List<String> ids, java.util.Map<String, String> judul) throws JSONException {
+        JSONArray a = blokiran();
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject x = a.getJSONObject(i);
+            if (ids.contains(x.getString("id"))) x.put("title", judul.containsKey(x.getString("id")) ? judul.get(x.getString("id")) : "").put("hari", hari());
         }
-        StringBuilder b = new StringBuilder();
-        int lebih = l.size() - 2000;
-        for (String x : l) if (lebih-- <= 0) b.append(b.length() == 0 ? "" : " ").append(x);
-        s.put("tutup", b.toString());
+        s.put("blokir", a.toString());
     }
 
     // ---- Persetujuan orang tua, sekali saja saat pertama dibuka ----

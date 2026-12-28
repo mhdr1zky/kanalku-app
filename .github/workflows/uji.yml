@@ -100,7 +100,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete "v$V" --yes 2>/dev/null || true
-          gh release create "v$V" "KanalKu-$V.apk" --draft --target "$GITHUB_SHA" --title "KanalKu $V" --notes "Lihat CHANGELOG.md. SHA-256: $(sha256sum "KanalKu-$V.apk" | cut -d' ' -f1)"
+          {
+            echo "**Tontonan pilihan ayah bunda.** Aplikasi Android gratis untuk TV, set-top box, HP, dan head unit. Anak hanya menonton kanal YouTube yang dipilih orang tuanya."
+            printf '\n## Isi versi ini\n'
+            awk -v v="## $V " 'index($0,"## ")==1{p=index($0,v)==1;next} p' CHANGELOG.md
+            printf '\n## Memasang\n\n1. Unduh `KanalKu-%s.apk` di bawah, di bagian Assets.\n2. Buka filenya, lalu izinkan pemasangan dari sumber tersebut bila diminta.\n3. Setujui ketentuannya, buat PIN, lalu pilih kanal.\n\nButuh Android 5.0 atau lebih baru dan internet.\n' "$V"
+            printf '\nKanalKu tidak terafiliasi dengan YouTube, Google, atau kanal mana pun. Baca [kebijakan privasi](https://github.com/%s/blob/main/PRIVASI.md).\n' "$GITHUB_REPOSITORY"
+            printf '\nSHA-256: `%s`\n' "$(sha256sum "KanalKu-$V.apk" | cut -d' ' -f1)"
+          } > catatan.md
+          gh release create "v$V" "KanalKu-$V.apk" --draft --target "$GITHUB_SHA" --title "KanalKu $V" --notes-file catatan.md
       - name: Bersihkan kunci
         if: always()
         run: rm -f kunci.jks keystore.properties app/src/main/assets/kunci-api.txt

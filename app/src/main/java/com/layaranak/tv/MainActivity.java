@@ -89,6 +89,9 @@ public class MainActivity extends Activity {
                     && !u.startsWith("https://www.youtube-nocookie.com/embed/");
             }
         });
+        // Tekan lama ditangani halaman sendiri, bukan menu bawaan WebView.
+        web.setHapticFeedbackEnabled(false);
+        web.setOnLongClickListener(new View.OnLongClickListener() { public boolean onLongClick(View v) { return true; } });
         web.addJavascriptInterface(new Bridge(), "Layar");
         root = new FrameLayout(this);
         root.addView(web);
@@ -151,7 +154,7 @@ public class MainActivity extends Activity {
     }
 
     private synchronized String run(String cmd, String a, String b) throws Exception {
-        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("tutup", core.tutup()).put("left", core.left()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis())).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
+        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("blokir", core.idBlokir()).put("left", core.left()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis())).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
         if (cmd.equals("tick")) { long l = core.tick(Integer.parseInt(a)); return core.sleeping() ? "0" : String.valueOf(l); }
         if (cmd.equals("limit")) { core.setLimit(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("addTime")) { core.addTime(Integer.parseInt(a)); return "true"; }
@@ -173,7 +176,15 @@ public class MainActivity extends Activity {
             return String.valueOf(ok);
         }
         if (cmd.equals("tampil")) return String.valueOf(core.tampil(a, b.equals("1")));
-        if (cmd.equals("tutup")) { core.setTutup(a, b.equals("1")); return "true"; }
+        if (cmd.equals("blokir")) { JSONObject o = new JSONObject(b); return String.valueOf(core.blokir(a, o.optString("title"), o.optString("kanal"))); }
+        if (cmd.equals("buka")) { core.bukaBlokir(a); return "true"; }
+        if (cmd.equals("blokiran")) {
+            final java.util.List<String> l = core.judulLama();
+            if (!l.isEmpty()) pool.execute(new Runnable() { public void run() {
+                try { core.judulBaru(l, feed.judul(l)); js("App.blokiran()"); } catch (Exception e) { /* coba lagi nanti */ }
+            }});
+            return core.blokiran().toString();
+        }
         if (cmd.equals("bed")) { core.setBed(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("mark")) { int i = b.indexOf(' '); core.mark(a, b.substring(0, i), Integer.parseInt(b.substring(i + 1))); return "true"; }
         if (cmd.equals("last")) return core.last(a);
@@ -282,6 +293,12 @@ public class MainActivity extends Activity {
         else if (c >= KeyEvent.KEYCODE_0 && c <= KeyEvent.KEYCODE_9) k = String.valueOf(c - KeyEvent.KEYCODE_0);
         if (k == null || web == null) return super.dispatchKeyEvent(e);
         boolean arrow = k.equals("up") || k.equals("down") || k.equals("left") || k.equals("right");
+        // Tombol OK dibedakan antara tekan biasa dan tekan lama.
+        if (k.equals("ok")) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) web.evaluateJavascript("window.App&&App.tekan()", null);
+            else if (e.getAction() == KeyEvent.ACTION_UP) web.evaluateJavascript("window.App&&App.lepas()", null);
+            return true;
+        }
         if (e.getAction() == KeyEvent.ACTION_DOWN && (arrow || e.getRepeatCount() == 0))
             web.evaluateJavascript("window.App&&App.key('" + k + "')", null);
         return true;

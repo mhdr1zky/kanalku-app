@@ -2,7 +2,7 @@
 <h1 align="center">KanalKu</h1>
 <p align="center"><b>Tontonan pilihan ayah bunda</b><br>Aplikasi Android gratis untuk TV, set-top box, HP, dan head unit</p>
 
-Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk mereka. Di KanalKu, orang tua yang memilih kanalnya. Anak hanya melihat kanal itu, tanpa rekomendasi lain, tanpa Shorts, dan dengan waktu nonton yang bisa dibatasi.
+Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk mereka. Di KanalKu, ayah bunda yang memilih kanalnya. Anak hanya melihat kanal itu: tanpa rekomendasi lain, tanpa Shorts, dan dengan waktu nonton yang bisa dibatasi. Kalau ada satu video yang kurang cocok, tahan videonya dan video itu langsung hilang.
 
 ![Halaman utama KanalKu](docs/utama.jpg)
 
@@ -12,7 +12,8 @@ Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk 
 ## Untuk ayah bunda
 
 - **Pilih kanalnya sendiri.** Mulai dari 30 kanal anak, lalu tambah kanal lain dengan mengetik namanya di TV, atau tambah kanal, playlist, dan video lewat HP.
-- **Orang tua yang memutuskan.** Semua video dari kanal yang dipilih akan tampil, kecuali Shorts dan video khusus dewasa. Yang ditandai YouTube untuk anak didahulukan. Video yang kurang cocok bisa disembunyikan satu per satu.
+- **Video untuk anak didahulukan.** Semua video dari kanal yang dipilih tampil, kecuali Shorts dan video khusus dewasa. Yang ditandai YouTube "dibuat untuk anak" ditaruh lebih dulu.
+- **Blokir video dengan sekali tahan.** Tahan videonya sekitar satu detik dengan jari atau tombol OK di remote. Video itu hilang dari halaman kanal, Putar acak, dan Cari. Mengembalikannya lewat **Orang tua → Atur video**, jadi tetap butuh PIN.
 - **Label kanal.** Saat menambah kanal, KanalKu memberi tahu apakah YouTube menandainya untuk anak. Label ini membantu, tetapi tidak menggantikan pengawasan orang tua.
 - **Batasi waktu nonton.** Atur lama menonton per hari dan jam tidur. Saat waktunya habis, layar menutup sendiri.
 - **Kunci dengan PIN.** Anak tidak bisa mengubah kanal dan pengaturan.
@@ -43,6 +44,17 @@ Butuh Android 5.0 atau lebih baru, internet, dan Android System WebView versi te
 Untuk memperbarui, buka **Orang tua → Atur lewat HP → Update**, atau pasang APK baru di atas versi lama. Pengaturan tetap tersimpan.
 
 Unduh KanalKu hanya dari halaman ini. Kode SHA-256 setiap APK ditulis di catatan rilisnya, supaya keaslian filenya bisa diperiksa.
+
+## Memilih kanal yang cocok
+
+Tidak ada tanda otomatis yang bisa menjamin suatu kanal aman untuk setiap anak. Sebelum menambah kanal, luangkan sekitar lima menit:
+
+1. Pastikan kanalnya resmi. Lihat nama @ dan jumlah pelanggannya.
+2. Baca judul 20-30 video terbarunya. Waspadai yang menakutkan, kasar, atau banyak berjualan.
+3. Tonton sebentar tiga video: yang terbaru, yang terpopuler, dan satu yang lama.
+4. Pikirkan apakah bahasa dan nilainya cocok dengan usia anak dan keluarga Anda.
+
+Cek lagi sesekali, karena video baru dari kanal itu ikut masuk otomatis.
 
 ## 30 kanal awal
 

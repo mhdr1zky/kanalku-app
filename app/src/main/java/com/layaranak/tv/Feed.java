@@ -306,6 +306,17 @@ public class Feed {
         return r;
     }
 
+    /** Judul terbaru untuk paling banyak 50 video. */
+    public java.util.Map<String, String> judul(List<String> ids) throws IOException, JSONException {
+        jatah(ORTU);
+        StringBuilder b = new StringBuilder();
+        for (String x : ids) b.append(b.length() == 0 ? "" : ",").append(x);
+        java.util.Map<String, String> r = new java.util.HashMap<String, String>();
+        JSONArray a = new JSONObject(api("videos?part=snippet&maxResults=50&id=" + e(b.toString()))).optJSONArray("items");
+        for (int i = 0; a != null && i < a.length(); i++) r.put(a.getJSONObject(i).getString("id"), a.getJSONObject(i).getJSONObject("snippet").optString("title"));
+        return r;
+    }
+
     /** true bila tontonan dari HP belum ditandai untuk anak, supaya orang tua diingatkan. Tidak menolak. */
     public boolean perluDicek(String type, String id) {
         if (Core.bawaan(id)) return false;
