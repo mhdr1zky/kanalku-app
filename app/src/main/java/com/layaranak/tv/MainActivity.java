@@ -44,6 +44,10 @@ public class MainActivity extends Activity {
     /** Hanya halaman kita yang tahu kunci ini; iframe YouTube tidak bisa memanggil jembatan. */
     private final String key = UUID.randomUUID().toString();
 
+    private boolean pribadi() {
+        try { getAssets().open("pribadi.txt").close(); return true; } catch (java.io.IOException e) { return false; }
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -53,7 +57,7 @@ public class MainActivity extends Activity {
             public void put(String k, String v) { p.edit().putString(k, v).apply(); }
         };
         feed = new Feed(store, kunciApi(), getPackageName(), sidik());
-        status = new Status(store);
+        status = new Status(store, pribadi());
         core = new Core(store, new Core.Clock() {
             public long now() { return System.currentTimeMillis(); }
             public int hour() { return java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY); }
@@ -147,7 +151,7 @@ public class MainActivity extends Activity {
     }
 
     private synchronized String run(String cmd, String a, String b) throws Exception {
-        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("left", core.left()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis())).put("ver", new Updates().version()).toString();
+        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("tutup", core.tutup()).put("left", core.left()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis())).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
         if (cmd.equals("tick")) { long l = core.tick(Integer.parseInt(a)); return core.sleeping() ? "0" : String.valueOf(l); }
         if (cmd.equals("limit")) { core.setLimit(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("addTime")) { core.addTime(Integer.parseInt(a)); return "true"; }
@@ -169,6 +173,7 @@ public class MainActivity extends Activity {
             return String.valueOf(ok);
         }
         if (cmd.equals("tampil")) return String.valueOf(core.tampil(a, b.equals("1")));
+        if (cmd.equals("tutup")) { core.setTutup(a, b.equals("1")); return "true"; }
         if (cmd.equals("bed")) { core.setBed(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("mark")) { int i = b.indexOf(' '); core.mark(a, b.substring(0, i), Integer.parseInt(b.substring(i + 1))); return "true"; }
         if (cmd.equals("last")) return core.last(a);

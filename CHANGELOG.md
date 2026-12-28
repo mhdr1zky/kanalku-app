@@ -7,8 +7,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 Versi publik pertama.
 
 - Orang tua memilih sendiri dari 30 kanal anak, lalu bisa menambah kanal dengan mengetik namanya, atau menambah kanal, playlist, dan video lewat HP.
-- Hanya video yang ditandai "dibuat untuk anak" oleh YouTube yang ditampilkan.
-- Hanya kanal yang minimal 80% video terbarunya ditandai "dibuat untuk anak" oleh YouTube yang bisa ditambahkan.
+- Label "Untuk anak" atau "Cek dulu isinya" saat menambah kanal.
+- Orang tua bisa menyembunyikan video tertentu.
+- 50 video terbaru per kanal, dan video lama dimuat saat digulir (sampai 200 video), supaya hemat jatah YouTube.
 - Persetujuan orang tua, kebijakan privasi, dan menu yang dikunci PIN.
 - Batas waktu nonton per hari dan jam tidur.
 - Putar acak, kontrol di tengah, dan pencarian di dalam kanal.

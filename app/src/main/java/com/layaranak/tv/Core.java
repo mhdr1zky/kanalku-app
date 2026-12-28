@@ -11,15 +11,15 @@ public class Core {
     public interface Store { String get(String key); void put(String key, String value); }
     public interface Clock { long now(); String day(); int hour(); }
 
-    /** {lama, pengganti, nama}: kanal bawaan yang diganti karena videonya jarang ditandai untuk anak. */
+    /** {lama, pengganti, nama}: kanal bawaan yang diganti. ARPO sempat menggantikan Dongeng Kita di draf 1.0. */
     private static final String[][] GANTI = {
         {"UUu0yQD7NFMyLu_-TmKa4Hqg", "UUoYh-X5duMgdW9-Y_EMtujg", "JunyTony"},
-        {"UUaMrqakJglh9VQItR50pQwA", "UU0hukdG_9v876cFbk_bMNZA", "ARPO Si Robot"},
+        {"UU0hukdG_9v876cFbk_bMNZA", "UUaMrqakJglh9VQItR50pQwA", "Dongeng Kita"},
     };
 
     /** Isi bawaan versi lama yang tidak dipakai lagi. */
     private static final java.util.Set<String> RETIRED = new java.util.HashSet<String>(java.util.Arrays.asList(
-        GANTI[0][0], GANTI[1][0], "UUmvt6nTpB0nOEtfZY1Jgp2g", "UUJbdY_Fwg5FCBexa6RkQ3vg", "UUNHOXLWFpOzW4_eqDWo7GjA",
+        GANTI[0][0], "UUmvt6nTpB0nOEtfZY1Jgp2g", "UUJbdY_Fwg5FCBexa6RkQ3vg", "UUNHOXLWFpOzW4_eqDWo7GjA",
         "PLgcy-23oZnOA4Z-bO4vQH02K0rGPF0TmJ", "eLBUZyz9t3g", "RpJtY7TIRyw",
         "AbRwjmfptbI", "Ah8na1jN_3g", "PLgcy-23oZnODTPj3J3m9q2oKbnBKXmlTq",
         "aqz-KE-bpKQ", "SkVqJ1SGeL0", "WhWc3b3KhnY"));
@@ -31,8 +31,8 @@ public class Core {
         this.s = s; this.c = c;
         String ver = s.get("ver");
         // Pemasangan baru: 30 kanal bawaan belum tampil sampai orang tua memilihnya.
-        if (ver == null && s.get("items") == null) { s.put("items", starter(true)); s.put("ver", "6"); }
-        else if (!"3".equals(ver) && !"4".equals(ver) && !"5".equals(ver) && !"6".equals(ver)) {
+        if (ver == null && s.get("items") == null) { s.put("items", starter(true)); s.put("ver", "7"); }
+        else if (!"3".equals(ver) && !"4".equals(ver) && !"5".equals(ver) && !"6".equals(ver) && !"7".equals(ver)) {
             JSONArray old = s.get("items") == null ? new JSONArray() : items();
             s.put("items", starter(false));
             try {
@@ -55,9 +55,11 @@ public class Core {
             } catch (JSONException e) { /* biarkan daftar lama */ }
             s.put("ver", "4");
         }
-        if ("4".equals(s.get("ver")) || "5".equals(s.get("ver"))) {
-            for (String[] g : GANTI) ganti(g[0], g[1], g[2]);
-            s.put("ver", "6");
+        ver = s.get("ver");
+        if (!"7".equals(ver)) {
+            ganti(GANTI[0][0], GANTI[0][1], GANTI[0][2]);
+            if ("6".equals(ver)) ganti(GANTI[1][0], GANTI[1][1], GANTI[1][2]);
+            s.put("ver", "7");
         }
     }
 
@@ -209,6 +211,30 @@ public class Core {
         } catch (JSONException e) { throw new RuntimeException(e); }
     }
 
+    // ---- Video yang disembunyikan orang tua, paling banyak 2000 ----
+    public synchronized JSONArray tutup() {
+        JSONArray r = new JSONArray();
+        String v = s.get("tutup");
+        if (v != null) for (String x : v.split(" ")) if (!x.isEmpty()) r.put(x);
+        return r;
+    }
+
+    /** ids dipisah koma. on = sembunyikan, selain itu tampilkan lagi. */
+    public synchronized void setTutup(String ids, boolean on) {
+        java.util.LinkedHashSet<String> l = new java.util.LinkedHashSet<String>();
+        String v = s.get("tutup");
+        if (v != null) for (String x : v.split(" ")) if (!x.isEmpty()) l.add(x);
+        for (String x : ids.split(",")) {
+            if (!x.matches("[\\w-]{11}")) continue;
+            l.remove(x);
+            if (on) l.add(x);
+        }
+        StringBuilder b = new StringBuilder();
+        int lebih = l.size() - 2000;
+        for (String x : l) if (lebih-- <= 0) b.append(b.length() == 0 ? "" : " ").append(x);
+        s.put("tutup", b.toString());
+    }
+
     // ---- Persetujuan orang tua, sekali saja saat pertama dibuka ----
     public synchronized boolean setuju() { return "1".equals(s.get("setuju")); }
     public synchronized void setujui() { s.put("setuju", "1"); }
@@ -263,7 +289,7 @@ public class Core {
         {"qjySA1xjDeJXXFrFgOiihQ", "Bing"},
         {"IOO268dRFA8Gae-ksXrpvw", "Blippi"},
         {"wAvDg6rCh6LMNUh6cZSk8A", "Yufid Kids"},
-        {"0hukdG_9v876cFbk_bMNZA", "ARPO Si Robot"},
+        {"aMrqakJglh9VQItR50pQwA", "Dongeng Kita"},
         {"RYSgpMg1QwAPIGcWps0kJw", "Syamil Dodo"},
         {"G9eNeLwgczW2cI1X51y1fw", "Diva The Series"},
         {"MTkiQTmwbAqZtUDpyXqs2A", "Kastari Sentra"},
@@ -283,7 +309,7 @@ public class Core {
         {"ThGxJL5WSueW8Y3kA2qBNA", "Leo si Truk"},
         {"XVCgDuD_QCkI7gTKU7-tpg", "Nat Geo Kids"}};
 
-    /** Kanal bawaan sudah dipilih sendiri, jadi tidak perlu diperiksa lagi. */
+    /** Kanal bawaan sudah diperiksa orang, jadi selalu berlabel "Untuk anak". */
     static boolean bawaan(String id) {
         for (String[] x : CHANNELS) if (("UU" + x[0]).equals(id)) return true;
         return false;

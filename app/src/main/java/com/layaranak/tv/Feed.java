@@ -34,7 +34,7 @@ public class Feed {
         return now - Long.parseLong(v.substring(0, i)) > max ? null : v.substring(i + 1);
     }
 
-    public String cached(String id, long now) { return simpanan("daftar4:" + id, now, HARI); }
+    public String cached(String id, long now) { return simpanan("daftar5:" + id, now, HARI); }
 
     public String cachedIcon(String id, long now) { return simpanan("icon:" + id, now, 25 * HARI); }
 
@@ -63,6 +63,7 @@ public class Feed {
     protected String api(String q) throws IOException {
         if (kunci.isEmpty()) throw new IOException("APK ini dibuat tanpa kunci API");
         HttpURLConnection c = (HttpURLConnection) new URL("https://www.googleapis.com/youtube/v3/" + q + "&key=" + URLEncoder.encode(kunci, "UTF-8")).openConnection();
+        catatUnit();
         c.setConnectTimeout(8000);
         c.setReadTimeout(10000);
         c.setRequestProperty("User-Agent", paket);
@@ -74,14 +75,28 @@ public class Feed {
         return text(c.getInputStream());
     }
 
+    // ---- Batas harian per perangkat, supaya satu perangkat tidak menghabiskan jatah bersama ----
+    static final int NONTON = 40, ORTU = 80;
+
+    private synchronized int unit() {
+        String v = s.get("unit"), h = kini() / HARI + " ";
+        return v != null && v.startsWith(h) ? Integer.parseInt(v.substring(h.length())) : 0;
+    }
+
+    protected synchronized void catatUnit() { s.put("unit", kini() / HARI + " " + (unit() + 1)); }
+
+    /** Nonton berhenti meminta di 40 unit; orang tua masih bisa mencari kanal sampai 80 unit. */
+    private void jatah(int batas) throws IOException { if (unit() >= batas) throw new IOException("batas"); }
+
     private static String e(String x) throws IOException { return URLEncoder.encode(x, "UTF-8"); }
 
     public String load(String id, long now) {
-        s.put("daftar3:" + id, null);
-        if (s.get("saring") == null) { buang("hal:"); s.put("saring", "1"); }
+        for (String lama : new String[]{"daftar3:", "daftar4:"}) s.put(lama + id, null);
+        if (!"2".equals(s.get("saring"))) { buang("hal:"); buang("hal4:"); s.put("saring", "2"); }
         // UULF = unggahan tanpa Shorts. Satu halaman sudah penuh video biasa, jadi hemat jatah harian.
         String isi = id.startsWith("UU") ? "UULF" + id.substring(2) : id;
         try {
+            jatah(NONTON);
             JSONArray a = new JSONArray();
             JSONObject r = null;
             String next = "", awal = "";
@@ -99,17 +114,17 @@ public class Feed {
             }
             JSONObject o = page(a, next.isEmpty() ? "" : penanda(isi, next));
             // Daftar kosong juga disimpan, supaya kanal tanpa video anak tidak menghabiskan jatah berulang kali.
-            s.put("daftar4:" + id, now + " " + o);
+            s.put("daftar5:" + id, now + " " + o);
             if (!awal.isEmpty()) {
                 // Ada unggahan baru: urutan berikutnya bergeser, jadi halaman lanjutan yang tersimpan dibuang.
-                if (!awal.equals(s.get("awal:" + id))) { buang("hal4:" + isi + ":"); s.put("awal:" + id, awal); }
+                if (!awal.equals(s.get("awal:" + id))) { buang("hal5:" + isi + ":"); s.put("awal:" + id, awal); }
             }
             return o.toString();
         } catch (Exception e) { return lama(id, now); }
     }
 
     private String lama(String id, long now) {
-        String v = simpanan("daftar4:" + id, now, 30 * HARI);
+        String v = simpanan("daftar5:" + id, now, 30 * HARI);
         return v == null ? KOSONG : v;
     }
 
@@ -119,10 +134,11 @@ public class Feed {
     /** Halaman berikutnya. Bila gagal, penandanya dikembalikan supaya bisa dicoba lagi nanti. */
     public String more(String next) {
         try {
-            String id = next.substring(4, next.indexOf(':', 4)), k = "hal4:" + id + ":" + token(next);
+            String id = next.substring(4, next.indexOf(':', 4)), k = "hal5:" + id + ":" + token(next);
             long now = kini();
             String v = simpanan(k, now, 7 * HARI);
             if (v != null) return v;
+            jatah(NONTON);
             v = halaman(id, token(next)).toString();
             catat(k);
             s.put(k, now + " " + v);
@@ -163,13 +179,22 @@ public class Feed {
         JSONObject o = new JSONObject(api("playlistItems?part=snippet&maxResults=50&playlistId=" + e(id) + (t.isEmpty() ? "" : "&pageToken=" + e(t))));
         JSONArray x = o.optJSONArray("items"), out = new JSONArray();
         StringBuilder ids = new StringBuilder();
+        // Orang tua sudah memilih kanalnya, jadi videonya tidak disaring lagi. Daftar UULF sudah tanpa Shorts: cukup satu permintaan.
+        boolean hemat = id.startsWith("UULF");
+        Set<String> ada = new HashSet<String>();
         for (int i = 0; x != null && i < x.length(); i++) {
             JSONObject n = x.getJSONObject(i).optJSONObject("snippet"), r = n == null ? null : n.optJSONObject("resourceId");
             String v = r == null ? "" : r.optString("videoId");
-            if (v.matches("[\\w-]{11}")) ids.append(ids.length() == 0 ? "" : ",").append(v);
+            if (!v.matches("[\\w-]{11}")) continue;
+            ids.append(ids.length() == 0 ? "" : ",").append(v);
+            if (!hemat) continue;
+            // Video privat atau terhapus tidak punya gambar.
+            String judul = n.optString("title");
+            JSONObject g = n.optJSONObject("thumbnails");
+            if (!judul.isEmpty() && g != null && g.length() > 0 && !judul.toLowerCase().contains("#short") && ada.add(v))
+                out.put(new JSONObject().put("id", v).put("title", judul));
         }
-        if (ids.length() > 0) {
-            // Satu permintaan untuk 50 video: penanda anak, izin sematan, dan ukuran pemutar.
+        if (ids.length() > 0 && !hemat) {
             // Ukuran pemutar menunjukkan video tegak (Shorts). Yang tidak boleh disematkan juga dibuang.
             JSONArray d = new JSONObject(api("videos?part=snippet,status,player&maxWidth=640&maxHeight=640&id=" + e(ids.toString()))).optJSONArray("items");
             Set<String> seen = new HashSet<String>();
@@ -177,9 +202,7 @@ public class Feed {
                 JSONObject v = d.getJSONObject(i), n = v.optJSONObject("snippet"), st = v.optJSONObject("status"), p = v.optJSONObject("player");
                 String title = n == null ? "" : n.optString("title");
                 if (title.isEmpty() || title.toLowerCase().contains("#short") || "upcoming".equals(n.optString("liveBroadcastContent"))) continue;
-                // Hanya video yang ditandai "dibuat untuk anak". Tanpa keterangan berarti tidak ditampilkan.
-                if (st == null || !st.optBoolean("madeForKids")) continue;
-                if ((!st.optBoolean("embeddable", true) || "private".equals(st.optString("privacyStatus")))) continue;
+                if (st != null && (!st.optBoolean("embeddable", true) || "private".equals(st.optString("privacyStatus")))) continue;
                 if (p != null && angka(p, "embedHeight") > angka(p, "embedWidth")) continue;
                 if (seen.add(v.optString("id"))) out.put(new JSONObject().put("id", v.getString("id")).put("title", title));
             }
@@ -196,7 +219,7 @@ public class Feed {
     // ---- Mencari kanal baru dari menu orang tua ----
     private final java.util.Map<String, String> temuan = new java.util.HashMap<String, String>();
 
-    /** Kanal yang lolos pemeriksaan di layar pencarian; hanya ini yang boleh ditambahkan dari TV. */
+    /** Kanal yang muncul di layar pencarian; hanya ini yang boleh ditambahkan dari TV. */
     private final Set<String> lolos = new HashSet<String>();
     public synchronized boolean lolos(String id) { return Core.bawaan(id) || lolos.contains(id); }
 
@@ -242,18 +265,17 @@ public class Feed {
         return r;
     }
 
-    /** Pemeriksaan untuk tautan dari HP. "" = boleh, selain itu alasannya. */
-    public String aman(String type, String id) {
-        if (Core.bawaan(id)) return "";
+    /** true bila tontonan dari HP belum ditandai untuk anak, supaya orang tua diingatkan. Tidak menolak. */
+    public boolean perluDicek(String type, String id) {
+        if (Core.bawaan(id)) return false;
         try {
-            boolean ok;
-            if (type.equals("video")) ok = videoAnak(java.util.Collections.singletonList(id)).contains(id);
-            else ok = !untukAnak(java.util.Collections.singletonList(id.startsWith("UU") ? "UULF" + id.substring(2) : id)).isEmpty();
-            return ok ? "" : "YouTube tidak menandai tontonan ini dibuat untuk anak, jadi tidak bisa ditambahkan.";
-        } catch (Exception e) { return "Belum bisa memeriksa apakah tontonan ini untuk anak. Coba lagi nanti."; }
+            jatah(ORTU);
+            List<String> satu = java.util.Collections.singletonList(type.equals("video") || !id.startsWith("UU") ? id : "UULF" + id.substring(2));
+            return (type.equals("video") ? videoAnak(satu) : untukAnak(satu)).isEmpty();
+        } catch (Exception e) { return true; }
     }
 
-    /** {items:[{id, title, handle, icon}], tutup, habis, gagal}. Hanya kanal anak; tutup = jumlah yang disaring. Awalan @ hanya memeriksa nama itu dan tidak memakai jatah pencarian,
+    /** {items:[{id, title, handle, icon, anak}], habis, gagal}. anak = ditandai untuk anak, hanya sebagai label. Awalan @ hanya memeriksa nama itu dan tidak memakai jatah pencarian,
         yang hanya 100 kali sehari untuk semua pengguna. */
     public synchronized String cari(String q) {
         q = q.trim().toLowerCase(java.util.Locale.US).replaceAll("\\s+", " ");
@@ -264,9 +286,10 @@ public class Feed {
         String h = q.replaceAll("[@ ]", "");
         try {
             try {
+                jatah(ORTU);
                 if (h.length() > 2) masuk(out, ada, new JSONObject(api("channels?part=snippet,status&forHandle=" + e("@" + h))).optJSONArray("items"));
                 if (!nama) {
-                    JSONArray a = new JSONObject(api("search?part=snippet&type=channel&maxResults=10&safeSearch=strict&regionCode=ID&relevanceLanguage=id&q=" + e(q))).optJSONArray("items");
+                    JSONArray a = new JSONObject(api("search?part=snippet&type=channel&maxResults=6&safeSearch=strict&regionCode=ID&relevanceLanguage=id&q=" + e(q))).optJSONArray("items");
                     StringBuilder b = new StringBuilder();
                     for (int i = 0; a != null && i < a.length(); i++) {
                         JSONObject x = a.getJSONObject(i).optJSONObject("id");
@@ -280,27 +303,19 @@ public class Feed {
                             if (d.getJSONObject(i).getString("id").equals(c)) masuk(out, ada, new JSONArray().put(d.getJSONObject(i)));
                     }
                 }
-            } catch (IOException x) { habis = "403".equals(x.getMessage()) || "429".equals(x.getMessage()); gagal = !habis; }
-            int tutup = 0;
+            } catch (IOException x) { habis = "403".equals(x.getMessage()) || "429".equals(x.getMessage()) || "batas".equals(x.getMessage()); gagal = !habis; }
+            Set<String> ok = new HashSet<String>();
             try {
                 List<String> cek = new java.util.ArrayList<String>();
                 for (int i = 0; i < out.length(); i++) if (!out.getJSONObject(i).getBoolean("anak")) cek.add("UULF" + out.getJSONObject(i).getString("id").substring(2));
-                Set<String> ok = cek.isEmpty() ? new HashSet<String>() : untukAnak(cek);
-                JSONArray b = new JSONArray();
-                for (int i = 0; i < out.length(); i++) {
-                    JSONObject x = out.getJSONObject(i);
-                    if (!x.getBoolean("anak") && !ok.contains("UULF" + x.getString("id").substring(2))) { tutup++; continue; }
-                    lolos.add(x.getString("id"));
-                    b.put(x);
-                }
-                out = b;
-            } catch (IOException x) {
-                // Tidak bisa diperiksa berarti tidak ditampilkan.
-                out = new JSONArray();
-                habis = "403".equals(x.getMessage()) || "429".equals(x.getMessage());
-                gagal = !habis;
+                if (!cek.isEmpty()) ok = untukAnak(cek);
+            } catch (IOException x) { /* tidak bisa diperiksa: tetap berlabel "Cek dulu isinya" */ }
+            for (int i = 0; i < out.length(); i++) {
+                JSONObject x = out.getJSONObject(i);
+                x.put("anak", x.getBoolean("anak") || ok.contains("UULF" + x.getString("id").substring(2)));
+                lolos.add(x.getString("id"));
             }
-            String r = new JSONObject().put("items", out).put("tutup", tutup).put("habis", habis).put("gagal", gagal).toString();
+            String r = new JSONObject().put("items", out).put("habis", habis).put("gagal", gagal).toString();
             if (!habis && !gagal) temuan.put(q, r);
             return r;
         } catch (JSONException x) { return "{\"items\":[],\"gagal\":true}"; }

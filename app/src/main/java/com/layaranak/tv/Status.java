@@ -23,7 +23,11 @@ public class Status {
     private final Core.Store s;
     private volatile boolean gagal;
 
-    public Status(Core.Store s) { this.s = s; }
+    /** Salinan pribadi pembuat (assets/pribadi.txt ada di APK) tidak mengikuti sakelar. APK di GitHub tidak pernah memuatnya. */
+    private final boolean pribadi;
+
+    public Status(Core.Store s) { this(s, false); }
+    public Status(Core.Store s, boolean pribadi) { this.s = s; this.pribadi = pribadi; }
 
     private long num(String k) { try { return Long.parseLong(s.get(k)); } catch (NumberFormatException e) { return 0; } }
 
@@ -38,7 +42,7 @@ public class Status {
     }
 
     /** Perangkat pembuat yang sudah dikecualikan sejak sebelum versi publik. Tidak ada cara menambah perangkat lain. */
-    private boolean pemilik() { return "1".equals(s.get("pemilik")); }
+    private boolean pemilik() { return pribadi || "1".equals(s.get("pemilik")); }
 
     public synchronized boolean berhenti(long now) {
         if (pemilik()) return false;

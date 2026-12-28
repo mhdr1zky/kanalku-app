@@ -6,7 +6,7 @@ KanalKu dibuat untuk anak dan diatur oleh orang tua. Prinsipnya sederhana: Kanal
 
 ## Yang disimpan di perangkat
 
-PIN, persetujuan orang tua, daftar kanal, daftar video, posisi terakhir menonton, waktu nonton, dan pengaturan. Semuanya hanya ada di perangkat Anda dan hilang saat aplikasi atau datanya dihapus. Daftar video dari YouTube disimpan paling lama 30 hari.
+PIN, persetujuan orang tua, daftar kanal, daftar video, video yang disembunyikan, posisi terakhir menonton, waktu nonton, dan pengaturan. Semuanya hanya ada di perangkat Anda dan hilang saat aplikasi atau datanya dihapus. Daftar video dari YouTube disimpan paling lama 30 hari.
 
 ## Yang tidak dikumpulkan
 

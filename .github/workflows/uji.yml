@@ -82,6 +82,7 @@ jobs:
           V=$(grep '^VERSI_NAMA=' gradle.properties | cut -d= -f2)
           cp app/build/outputs/apk/release/app-release.apk "KanalKu-$V.apk"
           S=$("$(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner" verify --print-certs "KanalKu-$V.apk" | grep -i 'SHA-1' | awk '{print $NF}')
+          ! unzip -l "KanalKu-$V.apk" | grep -q pribadi.txt || { echo "::error title=APK::Salinan pribadi tidak boleh dirilis"; exit 1; }
           [ "$S" = 7745aca5b8aee0a5edeac42007d515237defe8e2 ] || { echo "::error title=Tanda tangan::Bukan kunci rilis KanalKu"; exit 1; }
           echo "V=$V" >> "$GITHUB_ENV"
           echo "::notice title=APK rilis::KanalKu-$V.apk SHA-256 $(sha256sum "KanalKu-$V.apk" | cut -d' ' -f1)"

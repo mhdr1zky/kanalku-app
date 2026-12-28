@@ -20,8 +20,8 @@ public class PhoneServer {
     public interface Titles { JSONObject lookup(String type, String id) throws IOException; JSONObject channel(String url) throws Exception;
         /** Ikon kanal yang tampil di TV. fresh = ikon yang baru didapat, atau kosong. */
         String icon(String id, String fresh);
-        /** "" bila tontonan ini untuk anak, selain itu alasan penolakannya. */
-        String aman(String type, String id); }
+        /** true bila tontonan ini belum ditandai untuk anak oleh YouTube. */
+        boolean perluDicek(String type, String id); }
 
     /** Update aplikasi: folder penampung, pemeriksaan APK, dan pemasangan. */
     public interface Updater { java.io.File target(); JSONObject check(java.io.File apk) throws Exception; void install(java.io.File apk); String version(); }
@@ -153,8 +153,6 @@ public class PhoneServer {
             thumb = t.optString("thumbnail_url");
             if (!thumb.startsWith("https://")) thumb = "";
         } catch (IOException e) { /* tanpa judul otomatis */ }
-        String tolak = titles.aman(p.getString("type"), p.getString("id"));
-        if (!tolak.isEmpty()) { json(k, 400, o.put("error", tolak)); return; }
         if (title.isEmpty() && t != null) title = t.optString("title");
         if (title.isEmpty()) title = page != null ? "Kanal" : p.getString("type").equals("list") ? "Playlist" : "Video";
         if (title.length() > 90) title = title.substring(0, 90);
@@ -164,6 +162,7 @@ public class PhoneServer {
         }
         if (page != null && t != null) titles.icon(p.getString("id"), t.optString("icon"));
         changed.run();
+        o.put("cek", titles.perluDicek(p.getString("type"), p.getString("id")));
         json(k, 200, state(o));
     }
 
@@ -216,7 +215,7 @@ public class PhoneServer {
         private final Feed feed;
         public YouTubeTitles(Feed feed) { this.feed = feed; }
         public JSONObject channel(String url) throws Exception { return feed.channel(url); }
-        public String aman(String type, String id) { return feed.aman(type, id); }
+        public boolean perluDicek(String type, String id) { return feed.perluDicek(type, id); }
         public String icon(String id, String fresh) { return feed.icon(id, fresh, System.currentTimeMillis()); }
         public JSONObject lookup(String type, String id) throws IOException {
             String u = "https://www.youtube.com/" + (type.equals("list") ? "playlist?list=" : "watch?v=") + id;
