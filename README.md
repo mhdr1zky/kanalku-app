@@ -1,6 +1,7 @@
 <p align="center"><img src="docs/ikon.png" width="128" alt="Ikon KanalKu"></p>
 <h1 align="center">KanalKu</h1>
 <p align="center"><b>Tontonan pilihan ayah bunda</b><br>Aplikasi Android gratis untuk TV, set-top box, HP, dan head unit</p>
+<p align="center"><a href="https://github.com/triresal/kanalku-app/releases/latest"><img src="https://img.shields.io/github/downloads/triresal/kanalku-app/total?label=diunduh&amp;color=238400&amp;style=for-the-badge" alt="Jumlah unduhan KanalKu"></a></p>
 
 Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk mereka. Di KanalKu, ayah bunda yang memilih kanalnya. Anak hanya melihat kanal itu: tanpa rekomendasi lain, tanpa Shorts, dan dengan waktu nonton yang bisa dibatasi. Kalau ada satu video yang kurang cocok, tahan videonya dan video itu langsung hilang.
 
