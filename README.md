@@ -11,8 +11,8 @@ Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk 
 
 ## Untuk ayah bunda
 
-- **Pilih kanalnya sendiri.** Mulai dari 30 kanal anak, lalu tambah kanal anak lain dengan mengetik namanya di TV, atau tambah kanal, playlist, dan video lewat HP.
-- **Orang tua yang memutuskan.** Semua video dari kanal yang dipilih akan tampil, kecuali Shorts. Video yang kurang cocok bisa disembunyikan satu per satu.
+- **Pilih kanalnya sendiri.** Mulai dari 30 kanal anak, lalu tambah kanal lain dengan mengetik namanya di TV, atau tambah kanal, playlist, dan video lewat HP.
+- **Orang tua yang memutuskan.** Semua video dari kanal yang dipilih akan tampil, kecuali Shorts dan video khusus dewasa. Yang ditandai YouTube untuk anak didahulukan. Video yang kurang cocok bisa disembunyikan satu per satu.
 - **Label kanal.** Saat menambah kanal, KanalKu memberi tahu apakah YouTube menandainya untuk anak. Label ini membantu, tetapi tidak menggantikan pengawasan orang tua.
 - **Batasi waktu nonton.** Atur lama menonton per hari dan jam tidur. Saat waktunya habis, layar menutup sendiri.
 - **Kunci dengan PIN.** Anak tidak bisa mengubah kanal dan pengaturan.
@@ -64,7 +64,7 @@ KanalKu tidak meminta nama, foto, lokasi, atau akun anak. PIN, daftar kanal, dan
 
 ## Yang perlu diketahui
 
-- **Aplikasi bisa dihentikan dari jauh.** Pembuat KanalKu bisa menghentikan aplikasi di semua perangkat jika ada masalah. Saat itu muncul layar "KanalKu sedang istirahat".
+- **Aplikasi bisa dihentikan dari jauh.** Pembuat KanalKu bisa menghentikan semua aplikasi yang diunduh dari halaman ini jika ada masalah. Saat itu muncul layar "KanalKu sedang istirahat". Layar yang sama muncul jika status layanan di GitHub tidak terbaca selama 24 jam padahal internet jalan.
 - **Ada jatah harian.** YouTube membatasi jumlah permintaan daftar video per hari untuk seluruh pengguna. Kalau habis, kanal yang belum tersimpan baru bisa dibuka lagi setelah jatahnya diisi ulang.
 - **Resolusi mengikuti internet.** YouTube yang menentukannya secara otomatis.
 

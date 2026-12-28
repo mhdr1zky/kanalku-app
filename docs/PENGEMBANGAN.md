@@ -41,7 +41,7 @@ Alur ini butuh tiga Secrets: `KUNCI_API`, `KUNCI_JKS` (kunci tanda tangan dalam 
 Aplikasi membaca `status.txt` di repositori publik [kanalku-status](https://github.com/triresal/kanalku-status) saat dibuka dan setiap 5 menit.
 
 - Isi `aktif`: aplikasi berjalan.
-- Isi `berhenti`: layar "KanalKu sedang istirahat" muncul di semua perangkat, biasanya dalam 5-10 menit. Baris kedua menjadi pesannya.
+- Isi `berhenti`: layar "KanalKu sedang istirahat" muncul di semua perangkat yang memakai APK rilis, biasanya dalam 5-10 menit. Baris kedua menjadi pesannya.
 - File tidak terbaca padahal internet jalan: aplikasi berhenti setelah 24 jam.
 
 Alamat filenya ada di `Status.java`.

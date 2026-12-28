@@ -34,7 +34,7 @@ public class Feed {
         return now - Long.parseLong(v.substring(0, i)) > max ? null : v.substring(i + 1);
     }
 
-    public String cached(String id, long now) { return simpanan("daftar5:" + id, now, HARI); }
+    public String cached(String id, long now) { return simpanan("daftar6:" + id, now, HARI); }
 
     public String cachedIcon(String id, long now) { return simpanan("icon:" + id, now, 25 * HARI); }
 
@@ -91,8 +91,8 @@ public class Feed {
     private static String e(String x) throws IOException { return URLEncoder.encode(x, "UTF-8"); }
 
     public String load(String id, long now) {
-        for (String lama : new String[]{"daftar3:", "daftar4:"}) s.put(lama + id, null);
-        if (!"2".equals(s.get("saring"))) { buang("hal:"); buang("hal4:"); s.put("saring", "2"); }
+        for (String lama : new String[]{"daftar3:", "daftar4:", "daftar5:"}) s.put(lama + id, null);
+        if (!"3".equals(s.get("saring"))) { buang("hal:"); buang("hal4:"); buang("hal5:"); s.put("saring", "3"); }
         // UULF = unggahan tanpa Shorts. Satu halaman sudah penuh video biasa, jadi hemat jatah harian.
         String isi = id.startsWith("UU") ? "UULF" + id.substring(2) : id;
         try {
@@ -114,17 +114,17 @@ public class Feed {
             }
             JSONObject o = page(a, next.isEmpty() ? "" : penanda(isi, next));
             // Daftar kosong juga disimpan, supaya kanal tanpa video anak tidak menghabiskan jatah berulang kali.
-            s.put("daftar5:" + id, now + " " + o);
+            s.put("daftar6:" + id, now + " " + o);
             if (!awal.isEmpty()) {
                 // Ada unggahan baru: urutan berikutnya bergeser, jadi halaman lanjutan yang tersimpan dibuang.
-                if (!awal.equals(s.get("awal:" + id))) { buang("hal5:" + isi + ":"); s.put("awal:" + id, awal); }
+                if (!awal.equals(s.get("awal:" + id))) { buang("hal6:" + isi + ":"); s.put("awal:" + id, awal); }
             }
             return o.toString();
         } catch (Exception e) { return lama(id, now); }
     }
 
     private String lama(String id, long now) {
-        String v = simpanan("daftar5:" + id, now, 30 * HARI);
+        String v = simpanan("daftar6:" + id, now, 30 * HARI);
         return v == null ? KOSONG : v;
     }
 
@@ -134,7 +134,7 @@ public class Feed {
     /** Halaman berikutnya. Bila gagal, penandanya dikembalikan supaya bisa dicoba lagi nanti. */
     public String more(String next) {
         try {
-            String id = next.substring(4, next.indexOf(':', 4)), k = "hal5:" + id + ":" + token(next);
+            String id = next.substring(4, next.indexOf(':', 4)), k = "hal6:" + id + ":" + token(next);
             long now = kini();
             String v = simpanan(k, now, 7 * HARI);
             if (v != null) return v;
@@ -175,11 +175,48 @@ public class Feed {
         s.put("halaman", b.toString());
     }
 
+    /** '1' ditandai dibuat untuk anak, '0' tidak, 'x' tidak ditampilkan: khusus dewasa, privat, atau tidak boleh disematkan. */
+    private static char nilai(JSONObject v) {
+        JSONObject st = v.optJSONObject("status"), d = v.optJSONObject("contentDetails"), r = d == null ? null : d.optJSONObject("contentRating");
+        if (st == null || !st.optBoolean("embeddable", true) || "private".equals(st.optString("privacyStatus"))) return 'x';
+        if (r != null && "ytAgeRestricted".equals(r.optString("ytRating"))) return 'x';
+        return st.optBoolean("madeForKids") ? '1' : '0';
+    }
+
+    /** Status "dibuat untuk anak" diperiksa untuk setiap video sebelum disematkan, sesuai aturan YouTube (III.E.4.j).
+        Hasilnya disimpan 25 hari, jadi hanya video baru yang ditanyakan lagi. */
+    private synchronized JSONArray utamakan(String id, JSONArray a) throws IOException, JSONException {
+        long hari = kini() / HARI;
+        java.util.LinkedHashMap<String, String> m = new java.util.LinkedHashMap<String, String>();
+        String v = s.get("mfk:" + id);
+        if (v != null) for (String x : v.split(" ")) if (x.length() > 12 && hari - Long.parseLong(x.substring(12)) < 25) m.put(x.substring(0, 11), x.substring(11));
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < a.length(); i++) {
+            String x = a.getJSONObject(i).getString("id");
+            if (!m.containsKey(x)) b.append(b.length() == 0 ? "" : ",").append(x);
+        }
+        if (b.length() > 0) {
+            JSONArray d = new JSONObject(api("videos?part=status,contentDetails&maxResults=50&id=" + e(b.toString()))).optJSONArray("items");
+            // Yang tidak dijawab YouTube berarti sudah tidak tersedia.
+            for (String x : b.toString().split(",")) m.put(x, "x" + hari);
+            for (int i = 0; d != null && i < d.length(); i++) m.put(d.getJSONObject(i).getString("id"), nilai(d.getJSONObject(i)) + "" + hari);
+            StringBuilder o = new StringBuilder();
+            int lebih = m.size() - 300;
+            for (java.util.Map.Entry<String, String> x : m.entrySet()) if (lebih-- <= 0) o.append(o.length() == 0 ? "" : " ").append(x.getKey()).append(x.getValue());
+            s.put("mfk:" + id, o.toString());
+        }
+        JSONArray r = new JSONArray();
+        for (char c : new char[]{'1', '0'})
+            for (int i = 0; i < a.length(); i++) if (m.get(a.getJSONObject(i).getString("id")).charAt(0) == c) r.put(a.get(i));
+        return r;
+    }
+
     private JSONObject halaman(String id, String t) throws IOException, JSONException {
         JSONObject o = new JSONObject(api("playlistItems?part=snippet&maxResults=50&playlistId=" + e(id) + (t.isEmpty() ? "" : "&pageToken=" + e(t))));
         JSONArray x = o.optJSONArray("items"), out = new JSONArray();
         StringBuilder ids = new StringBuilder();
-        // Orang tua sudah memilih kanalnya, jadi videonya tidak disaring lagi. Daftar UULF sudah tanpa Shorts: cukup satu permintaan.
+        // Orang tua sudah memilih kanalnya, jadi semua videonya tampil dan yang ditandai untuk anak didahulukan.
+        // Daftar UULF sudah tanpa Shorts, jadi hanya status video yang belum dikenal yang ditanyakan.
         boolean hemat = id.startsWith("UULF");
         Set<String> ada = new HashSet<String>();
         for (int i = 0; x != null && i < x.length(); i++) {
@@ -194,18 +231,22 @@ public class Feed {
             if (!judul.isEmpty() && g != null && g.length() > 0 && !judul.toLowerCase().contains("#short") && ada.add(v))
                 out.put(new JSONObject().put("id", v).put("title", judul));
         }
+        if (hemat) out = utamakan(id, out);
         if (ids.length() > 0 && !hemat) {
             // Ukuran pemutar menunjukkan video tegak (Shorts). Yang tidak boleh disematkan juga dibuang.
-            JSONArray d = new JSONObject(api("videos?part=snippet,status,player&maxWidth=640&maxHeight=640&id=" + e(ids.toString()))).optJSONArray("items");
+            JSONArray d = new JSONObject(api("videos?part=snippet,status,player,contentDetails&maxWidth=640&maxHeight=640&id=" + e(ids.toString()))).optJSONArray("items");
             Set<String> seen = new HashSet<String>();
+            JSONArray lain = new JSONArray();
             for (int i = 0; d != null && i < d.length(); i++) {
                 JSONObject v = d.getJSONObject(i), n = v.optJSONObject("snippet"), st = v.optJSONObject("status"), p = v.optJSONObject("player");
                 String title = n == null ? "" : n.optString("title");
                 if (title.isEmpty() || title.toLowerCase().contains("#short") || "upcoming".equals(n.optString("liveBroadcastContent"))) continue;
-                if (st != null && (!st.optBoolean("embeddable", true) || "private".equals(st.optString("privacyStatus")))) continue;
+                char c = nilai(v);
+                if (c == 'x') continue;
                 if (p != null && angka(p, "embedHeight") > angka(p, "embedWidth")) continue;
-                if (seen.add(v.optString("id"))) out.put(new JSONObject().put("id", v.getString("id")).put("title", title));
+                if (seen.add(v.optString("id"))) (c == '1' ? out : lain).put(new JSONObject().put("id", v.getString("id")).put("title", title));
             }
+            for (int i = 0; i < lain.length(); i++) out.put(lain.get(i));
         }
         String next = o.optString("nextPageToken");
         // awal = unggahan teratas sebelum disaring, untuk mengenali unggahan baru.

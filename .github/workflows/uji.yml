@@ -69,6 +69,15 @@ jobs:
           for n in KUNCI_API KUNCI_JKS KUNCI_SANDI; do
             [ -n "${!n}" ] || { echo "::error title=Secrets::$n belum diisi"; exit 1; }
           done
+      # Rilis yang sudah terbit tidak boleh tertimpa. Naikkan versinya dulu.
+      - name: Periksa nomor versi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep '^VERSI_NAMA=' gradle.properties | cut -d= -f2)
+          if [ "$(gh release view "v$V" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
+            echo "::error title=Versi::v$V sudah terbit. Naikkan VERSI_KODE dan VERSI_NAMA di gradle.properties"; exit 1
+          fi
       - name: Periksa kunci API
         run: python3 alat/cek_kunci_api.py
       - name: Pasang kunci
