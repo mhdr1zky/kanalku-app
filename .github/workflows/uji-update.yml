@@ -78,9 +78,7 @@ jobs:
           force-avd-creation: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: |
-            python3 -u uji/uji_update.py
-            ${{ matrix.api < 26 && 'python3 -u uji/uji_update.py github' || 'true' }}
+          script: python3 -u uji/uji_update.py; A=$?; ${{ matrix.api < 26 && 'python3 -u uji/uji_update.py github || A=1' || 'true' }}; exit $A
         env:
           GAMBAR: '1'
           SABAR: ${{ matrix.sabar || 1 }}

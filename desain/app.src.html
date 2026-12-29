@@ -345,7 +345,7 @@ var nP='';
 function pasangL(){var b=(st.layanan||{}).baru,X=$('vbx'),V='Versi '+esc(st.tunggu||nP||(b?b.nama:''));cls(X,'wj',false);
  X.innerHTML=uP===101?'<h1>'+V+' siap dipasang</h1><p>Pilih Instal atau Perbarui di layar Android. PIN, kanal, dan pengaturan tetap tersimpan.</p><div class="bt">'+tb2('pasang','Ulangi',1)+tb2('vnanti','Kembali')+'</div>':
   uP===102?'<h1>Pemasang tidak bisa dibuka</h1><p>Unduh versi baru lewat browser di github.com/triresal/kanalku-app, lalu pasang dari sana.</p><div class="bt">'+tb2('vnanti','Kembali',1)+'</div>':
-  '<h1>Izinkan KanalKu memasang update</h1><p>Cukup sekali. Di layar berikutnya, hidupkan izin untuk KanalKu, lalu tekan Kembali. Update dilanjutkan otomatis.</p><div class="bt">'+tb2('izin','Buka pengaturan',1)+tb2('vnanti','Nanti')+'</div>';show('versi')}
+  '<h1>Izinkan memasang update</h1><p>Cukup sekali. Di layar berikutnya, hidupkan izin untuk KanalKu, lalu tekan Kembali. Kalau KanalKu tertutup, buka lagi. Update dilanjutkan otomatis.</p><div class="bt">'+tb2('izin','Buka pengaturan',1)+tb2('vnanti','Nanti')+'</div>';show('versi')}
 // Android 8 ke atas menanyakan izin memasang, dan Android 11 ke atas menutup aplikasi saat izinnya diberikan. Karena itu updatenya dilanjutkan sendiri.
 function izin(){load();if(cur==='phone')call('phoneOff');nP=st.tunggu;uP=103;pasangL()}
 function teruskan(){nP=st.tunggu;uP=st.boleh?101:103;pasangL();if(st.boleh&&st.depan)call('pasang')}

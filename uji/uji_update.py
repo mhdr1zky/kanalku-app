@@ -213,7 +213,7 @@ def pasang(kode, batas=240):
 
 def izin_lalu_pasang(kode, sdk):
     if sdk >= 26:
-        ok(tunggu(lambda: 'Izinkan KanalKu' in teks('#vbx'), 60, 'halaman izin'), 'halaman izin memasang tampil di TV'); potret('halaman_izin'); lama = pid()
+        ok(tunggu(lambda: 'Izinkan memasang' in teks('#vbx'), 60, 'halaman izin'), 'halaman izin memasang tampil di TV'); potret('halaman_izin'); lama = pid()
         ok(fokus() == 'Buka pengaturan', 'fokus di Buka pengaturan'); tekan('ok'); time.sleep(2); ok(beri_izin(), 'izin diberikan di pengaturan Android'); sh('input', 'keyevent', '4'); time.sleep(2)
         print('  sesudah izin: proses', 'sama' if pid() == lama else 'ditutup Android', '| tampil:', depan(), flush=True)
     l = pasang(kode); print('  langkah:', l); return versi() == kode
@@ -252,7 +252,7 @@ def main():
     tawarkan(32, '1.2', 'http://10.0.2.2:%d/triresal/kanalku-app/releases/download/v1.2/KanalKu-1.2.apk' % PORT, sidik['1.2'])
     tekan('back'); tunggu(lambda: layar() == 'parent', 5); ke('[data-f=versi]'); tekan('ok'); ok(tunggu(lambda: 'Versi 1.2 sudah ada' in teks('#vbx'), 25, 'versi baru'), 'versi 1.2 ditemukan'); potret('versi_baru')
     ok(fokus() == 'Perbarui', 'fokus di Perbarui'); tekan('ok'); ok(tunggu(lambda: 'Belum berhasil' in teks('#vbx'), 60, 'putus'), 'unduhan terputus dijelaskan'); potret('terputus')
-    ok(fokus() == 'Coba lagi', 'fokus di Coba lagi'); tekan('ok'); ok(tunggu(lambda: re.search('siap dipasang|Izinkan KanalKu', teks('#vbx')) or versi() == 32, 90, 'unduh'), 'unduhan ulang selesai dan sidiknya cocok')
+    ok(fokus() == 'Coba lagi', 'fokus di Coba lagi'); tekan('ok'); ok(tunggu(lambda: re.search('siap dipasang|Izinkan memasang', teks('#vbx')) or versi() == 32, 90, 'unduh'), 'unduhan ulang selesai dan sidiknya cocok')
     ok(izin_lalu_pasang(32, sdk), 'UPDATE 1.1 KE 1.2 TERPASANG DARI DALAM APLIKASI'); time.sleep(3); potret('terpasang')
 
     # Sesudah update
@@ -274,7 +274,7 @@ def main():
     if u:
         sh('input', 'keyevent', '3'); time.sleep(2); buka(); tunggu(lambda: layar() == 'home', 20); tawarkan(34, '1.4', u, sha); masuk_menu(); ke('[data-f=versi]'); tekan('ok'); ok(tunggu(lambda: 'Versi 1.4 sudah ada' in teks('#vbx'), 25), 'tawaran dari GitHub'); tekan('ok')
         ok(tunggu(lambda: 'Belum berhasil' in teks('#vbx'), 120, 'unduh github'), 'berkas yang bukan APK KanalKu ditolak')
-        adb('root'); time.sleep(3); f = os.path.join(DIR, 'github.bin'); print(adb('pull', '/data/data/%s/cache/update.apk' % P, f)[-160:]); b = open(f, 'rb').read() if os.path.exists(f) else b''
+        adb('root'); time.sleep(3); f = os.path.join(DIR, 'github.bin'); print(adb('pull', '/data/data/%s/cache/update.apk' % P, f)[-160:]); b = open(f, 'rb').read() if os.path.exists(f) else subprocess.run(['adb', 'exec-out', 'run-as', P, 'cat', 'cache/update.apk'], capture_output=True).stdout
         ok(hashlib.sha256(b).hexdigest() == sha, 'UNDUHAN DARI GITHUB UTUH DI ANDROID INI (%d byte)' % len(b)); potret('github')
 
 

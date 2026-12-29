@@ -146,14 +146,16 @@ public class MainActivity extends Activity {
         if (unduh != null) return;
         final Unduh u = unduh = new Unduh();
         new Thread(new Runnable() { public void run() {
-            int hasil = -1;
             try {
                 Updates up = new Updates();
                 File f = up.berkas();
                 if (u.ambil(b.getString("apk"), b.getString("sha256"), f, new Unduh.Lapor() { public void maju(int p) { js("App.unduhan(" + p + ")"); } })
-                    && !up.check(f).has("error")) { hasil = 101; up.install(f); }
+                    && !up.check(f).has("error")) {
+                    if (unduh == u) { unduh = null; js("App.unduhan(101)"); up.install(f); }
+                    return;
+                }
             } catch (Exception e) { /* tampil sebagai gagal */ }
-            if (unduh == u) { unduh = null; js("App.unduhan(" + hasil + ")"); }
+            if (unduh == u) { unduh = null; js("App.unduhan(-1)"); }
         }}).start();
     }
 
@@ -387,7 +389,8 @@ public class MainActivity extends Activity {
         void buka(final File f) {
             store.put("tunggu", "");
             web.postDelayed(new Runnable() { public void run() {
-                Intent i = new Intent(Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent i = new Intent(Intent.ACTION_VIEW) // CLEAR_TASK: layar "Aplikasi terpasang" dari update sebelumnya tidak ikut muncul lagi.
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 f.setReadable(true, false);
                 i.setDataAndType(Build.VERSION.SDK_INT >= 24 ? ApkProvider.URI : Uri.fromFile(f), "application/vnd.android.package-archive");
                 aman.run(); // Android menutup aplikasi saat memasang; itu bukan tanda perangkatnya tidak kuat.
