@@ -2,6 +2,11 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## 1.2 - 2026-12-29
+
+- Gulir daftar video dengan roda mouse atau tarik menggunakan tombol kiri.
+- Tarikan tidak membuka video. Guliran di dekat ujung daftar memuat video lama.
+
 ## 1.1 - sedang diuji
 
 - **Menu orang tua baru.** Pengaturan waktu ada di satu kartu, dan menu lainnya menjadi ubin berikon.
