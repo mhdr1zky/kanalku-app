@@ -9,7 +9,7 @@ import org.json.JSONObject;
 /** Semua aturan: PIN menu orang tua, daftar tontonan, batas waktu. Tidak bergantung pada Android. */
 public class Core {
     public interface Store { String get(String key); void put(String key, String value); }
-    public interface Clock { long now(); String day(); int hour(); }
+    public interface Clock { long now(); String day(); int menit(); }
 
     /** {lama, pengganti, nama}: kanal bawaan yang diganti. ARPO sempat menggantikan Dongeng Kita di draf 1.0. */
     private static final String[][] GANTI = {
@@ -110,6 +110,9 @@ public class Core {
         return Math.max(0, limitMin() * 60L + num("extra", 0) - num("used", 0));
     }
 
+    /** Seluruh jatah detik hari ini, untuk menggambar timer. */
+    public synchronized long total() { roll(); return limitMin() * 60L + num("extra", 0); }
+
     public synchronized long tick(int sec) {
         roll();
         if (limitMin() > 0)
@@ -117,14 +120,15 @@ public class Core {
         return left();
     }
 
-    // ---- Jam tidur: 0 = mati, selain itu jam mulai (18-23). Berlaku sampai pukul 5 pagi. ----
-    public synchronized int bed() { return (int) num("bed", 0); }
+    // ---- Jam tidur: 0 = mati, selain itu menit sejak tengah malam (18.00 sampai 23.45). Berlaku sampai pukul 5 pagi. ----
+    /** Versi 1.0 menyimpannya sebagai jam (19, 20, 21). */
+    public synchronized int bed() { int b = (int) num("bed", 0); return b < 24 ? b * 60 : b; }
 
-    public synchronized void setBed(int h) { s.put("bed", String.valueOf(h >= 18 && h <= 23 ? h : 0)); }
+    public synchronized void setBed(int menit) { s.put("bed", String.valueOf(menit >= 18 * 60 && menit < 24 * 60 ? menit : 0)); }
 
     public synchronized boolean sleeping() {
-        int b = bed(), h = c.hour();
-        return b > 0 && (h >= b || h < 5) && c.now() >= num("awake", 0);
+        int b = bed(), m = c.menit();
+        return b > 0 && (m >= b || m < 5 * 60) && c.now() >= num("awake", 0);
     }
 
     /** Menambah waktu dari sekarang, bukan dari batas lama. */
@@ -180,7 +184,10 @@ public class Core {
     }
 
     // ---- Latar bergerak ----
-    public synchronized boolean anim() { return !"0".equals(s.get("anim")); }
+    /** Tanpa pilihan orang tua, latar hanya bergerak di perangkat yang kuat. */
+    private boolean lemah;
+    public synchronized void setLemah(boolean x) { lemah = x; }
+    public synchronized boolean anim() { return s.get("anim") == null ? !lemah : !"0".equals(s.get("anim")); }
     public synchronized void setAnim(boolean on) { s.put("anim", on ? "1" : "0"); }
 
     public synchronized JSONArray items() {

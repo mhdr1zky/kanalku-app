@@ -1,6 +1,6 @@
 # Kebijakan privasi KanalKu
 
-Berlaku sejak versi 1.0, 28 Desember 2026.
+Berlaku sejak versi 1.0, 28 Desember 2026. Bagian bertanda **1.1** berlaku mulai versi 1.1.
 
 KanalKu dibuat untuk anak dan diatur oleh orang tua. Prinsipnya sederhana: KanalKu tidak mengumpulkan data anak.
 
@@ -24,6 +24,12 @@ Dengan memakai KanalKu, Anda juga menyetujui Ketentuan Layanan YouTube. KanalKu 
 ## Pemeriksaan layanan
 
 Saat dibuka dan setiap 5 menit, aplikasi membaca satu berkas publik di GitHub untuk mengetahui apakah KanalKu masih aktif. Kalau berkas itu tidak terbaca selama 24 jam padahal internet jalan, aplikasi berhenti sementara. Tidak ada data pengguna yang dikirim. GitHub melihat alamat IP seperti pada kunjungan situs biasa.
+
+**1.1:** Berkas itu juga berisi pesan untuk orang tua dan keterangan versi terbaru. Beberapa kali sehari aplikasi membaca daftar kanal untuk pencarian. Versi baru diunduh dari GitHub hanya setelah orang tua memilih **Perbarui**.
+
+## Menghitung perangkat aktif (1.1)
+
+Sekali sehari aplikasi mengambil satu berkas kecil dari GitHub, dan GitHub menghitung berapa kali berkas itu diambil. Dari situ pembuat KanalKu tahu kira-kira berapa perangkat yang memakainya. Tidak ada ID perangkat, nama, daftar kanal, atau tontonan yang dikirim. Hasilnya hanya jumlah, dan bisa dilihat siapa saja di [laporan KanalKu](https://github.com/triresal/kanalku-status/blob/main/LAPORAN.md).
 
 ## Atur lewat HP
 

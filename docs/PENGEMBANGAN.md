@@ -24,7 +24,7 @@ Tampilan ditulis di `desain/`, bukan di `app/src/main/assets`. Setelah mengubahn
 | `app/src/main/java` | Kode Android: aturan (`Core`), daftar video lewat API resmi (`Feed`), halaman HP (`PhoneServer`) |
 | `app/src/main/assets` | Tampilan jadi, dibuat otomatis dari `desain/` |
 | `desain/` | Sumber tampilan TV dan HP, gambar, dan huruf |
-| `alat/` | Skrip pembuat aset, APK, dan uji |
+| `alat/` | Skrip pembuat aset, APK, uji, dan daftar kanal |
 | `docs/` | Gambar panduan dan catatan pengembang |
 | `uji/` | Uji aturan aplikasi dan uji tampilan |
 
@@ -38,13 +38,21 @@ Alur ini butuh tiga Secrets: `KUNCI_API`, `KUNCI_JKS` (kunci tanda tangan dalam 
 
 ## Menghentikan aplikasi dari jauh
 
-Aplikasi membaca `status.txt` di repositori publik [kanalku-status](https://github.com/triresal/kanalku-status) saat dibuka dan setiap 5 menit.
+Aplikasi membaca satu berkas di repositori publik [kanalku-status](https://github.com/triresal/kanalku-status) saat dibuka dan setiap 5 menit: `status.txt` untuk versi 1.0, dan `kabar.json` untuk versi 1.1 ke atas. Keduanya bisa dihentikan sendiri-sendiri.
 
 - Isi `aktif`: aplikasi berjalan.
-- Isi `berhenti`: layar "KanalKu sedang istirahat" muncul di semua perangkat yang memakai APK rilis, biasanya dalam 5-10 menit. Baris kedua menjadi pesannya.
-- File tidak terbaca padahal internet jalan: aplikasi berhenti setelah 24 jam.
+- Isi `berhenti`: layar "KanalKu sedang istirahat" muncul di semua perangkat yang memakai APK rilis, biasanya dalam 5-10 menit, berikut pesannya.
+- Berkas tidak terbaca padahal internet jalan: aplikasi berhenti setelah 24 jam.
+
+Pesan, versi terbaru, dan versi minimal juga ditulis di `kabar.json`. Caranya ada di README repositori itu.
 
 Alamat filenya ada di `Status.java`.
+
+## Menambah kanal ke daftar pencarian
+
+Daftarnya ada di `app/src/main/assets/kanal.json`. Aplikasi versi 1.1 ke atas membacanya dari cabang `main`, paling sering 6 jam sekali, jadi kanal baru bisa dicari tanpa rilis baru.
+
+Di tab **Actions → Daftar kanal**, pilih **Run workflow**, lalu isi tautan atau nama @ kanalnya dan nama yang tampil. Beberapa sekaligus: `@satu=Nama Satu, @dua=Nama Dua`. Memakai sekitar 3 unit per kanal, tanpa jatah pencarian.
 
 ## Kunci YouTube Data API
 

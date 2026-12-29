@@ -1,0 +1,53 @@
+name: Daftar kanal
+
+run-name: "${{ inputs.aksi }}: ${{ inputs.kanal }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      aksi:
+        description: Yang ingin dilakukan
+        type: choice
+        options:
+          - Tambah atau ubah
+          - Hapus
+        default: Tambah atau ubah
+      kanal:
+        description: 'Tautan kanal atau nama @. Beberapa sekaligus: @satu=Nama Satu, @dua=Nama Dua'
+        type: string
+        required: true
+      nama:
+        description: Nama yang tampil di aplikasi, paling panjang 40 huruf
+        type: string
+      kata:
+        description: Kata lain untuk mencarinya, dipisah spasi. Boleh dikosongkan
+        type: string
+
+permissions:
+  contents: write
+
+concurrency: daftar-kanal
+
+jobs:
+  daftar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ubah daftar
+        env:
+          KUNCI_API: ${{ secrets.KUNCI_API }}
+          AKSI: ${{ inputs.aksi }}
+          KANAL: ${{ inputs.kanal }}
+          NAMA: ${{ inputs.nama }}
+          KATA: ${{ inputs.kata }}
+        run: python3 alat/kanal.py
+      - name: Simpan
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/kanal.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Daftar kanal diperbarui"
+          git pull --rebase
+          git push

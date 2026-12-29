@@ -2,6 +2,18 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## 1.1 - sedang diuji
+
+- **Menu orang tua baru.** Pengaturan waktu ada di satu kartu, dan menu lainnya menjadi ubin berikon.
+- **Timer untuk anak.** Lingkaran di halaman utama makin habis, dari hijau ke kuning lalu merah, jadi anak yang belum bisa membaca juga tahu.
+- **Atur waktu sendiri.** Waktu nonton dan tambahannya per 5 menit, jam tidur per 15 menit. Pilihan jam tidur sekarang 20.00, 20.30, 21.00, dan 21.30.
+- **Kecepatan video** 0,5x, 0,75x, dan 1x di bilah kontrol.
+- **Pesan dan versi baru.** Kabar dari KanalKu ada di menu orang tua, dan versi baru bisa diunduh langsung dari aplikasi.
+- **Tambah kanal tanpa menunggu jatah.** Pencarian memakai daftar 100 kanal anak dulu. Pencarian di seluruh YouTube bisa dipakai 3 kali sehari.
+- **Lebih ringan.** Pindah kanal lebih cepat, guliran halaman utama lebih ringan, dan latar otomatis diam di perangkat dengan RAM kecil.
+- Halaman kanal selalu terbuka dari atas.
+- Jumlah perangkat aktif dihitung sekali sehari, tanpa ID perangkat. Lihat [kebijakan privasi](PRIVASI.md).
+
 ## 1.0 - 2026-12-28
 
 Versi publik pertama.

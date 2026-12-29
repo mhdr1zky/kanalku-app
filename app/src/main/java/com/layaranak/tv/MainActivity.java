@@ -39,6 +39,10 @@ public class MainActivity extends Activity {
     private Core core;
     private Feed feed;
     private Status status;
+    private Kanal kanal;
+    private Hadir hadir;
+    private Core.Store store;
+    private volatile Unduh unduh;
     private final java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(3);
     private PhoneServer server;
     /** Hanya halaman kita yang tahu kunci ini; iframe YouTube tidak bisa memanggil jembatan. */
@@ -52,17 +56,28 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         final SharedPreferences p = getSharedPreferences("layar", MODE_PRIVATE);
-        Core.Store store = new Core.Store() {
+        store = new Core.Store() {
             public String get(String k) { return p.getString(k, null); }
             public void put(String k, String v) { p.edit().putString(k, v).apply(); }
         };
         feed = new Feed(store, kunciApi(), getPackageName(), sidik());
         status = new Status(store, pribadi());
+        String db = "";
+        try { db = new String(asset("kanal.json"), "UTF-8"); } catch (IOException e) { /* hanya nama @ dan pencarian luas */ }
+        kanal = new Kanal(store, db);
+        feed.atur(kanal, status.luas(), status.batasLuas());
+        hadir = new Hadir(store, namaVersi());
         core = new Core(store, new Core.Clock() {
             public long now() { return System.currentTimeMillis(); }
-            public int hour() { return java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY); }
-            public String day() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
+            public int menit() { java.util.Calendar k = java.util.Calendar.getInstance(); return k.get(java.util.Calendar.HOUR_OF_DAY) * 60 + k.get(java.util.Calendar.MINUTE); }
+            public String day() { return hari(); }
         });
+        // Bila aplikasi mati dalam semenit pertama, anggap perangkatnya tidak kuat dan mulai dengan latar diam.
+        if ("1".equals(p.getString("mulai", "0"))) p.edit().putString("lemah", "1").apply();
+        core.setLemah(kecil() || "1".equals(p.getString("lemah", "0")));
+        p.edit().putString("mulai", "1").commit();
+        aman = new Runnable() { public void run() { p.edit().putString("mulai", "0").apply(); } };
+        utas.postDelayed(aman, 60000);
         try { web = new WebView(this); } catch (RuntimeException e) {
             android.widget.TextView t = new android.widget.TextView(this);
             t.setTextSize(24);
@@ -100,6 +115,41 @@ public class MainActivity extends Activity {
             String html = new String(asset("app.html"), "UTF-8").replace("__KEY__", key);
             web.loadDataWithBaseURL(ORIGIN + "/", html, "text/html", "UTF-8", null);
         } catch (IOException e) { throw new RuntimeException(e); }
+    }
+
+    private final android.os.Handler utas = new android.os.Handler(android.os.Looper.getMainLooper());
+    private Runnable aman;
+
+    private static String hari() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
+
+    /** RAM sampai sekitar 1,5 GB: gerakan latar dimatikan dari awal, tetap bisa dinyalakan orang tua. */
+    private boolean kecil() {
+        android.app.ActivityManager m = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        android.app.ActivityManager.MemoryInfo i = new android.app.ActivityManager.MemoryInfo();
+        m.getMemoryInfo(i);
+        return m.isLowRamDevice() || i.totalMem < 1600L * 1024 * 1024;
+    }
+
+    @SuppressWarnings("deprecation")
+    private int kode() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; } catch (Exception e) { return 0; } }
+    private String namaVersi() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
+
+    /** Mengunduh versi baru. Pemasangannya tetap dikonfirmasi di layar Android. */
+    private void unduhBaru() {
+        final JSONObject b = status.baru(kode());
+        if (b == null) { js("App.unduhan(-1)"); return; }
+        if (unduh != null) return;
+        final Unduh u = unduh = new Unduh();
+        new Thread(new Runnable() { public void run() {
+            int hasil = -1;
+            try {
+                Updates up = new Updates();
+                File f = up.berkas();
+                if (u.ambil(b.getString("apk"), b.getString("sha256"), f, new Unduh.Lapor() { public void maju(int p) { js("App.unduhan(" + p + ")"); } })
+                    && !up.check(f).has("error")) { hasil = 101; up.install(f); }
+            } catch (Exception e) { /* tampil sebagai gagal */ }
+            if (unduh == u) { unduh = null; js("App.unduhan(" + hasil + ")"); }
+        }}).start();
     }
 
     /** Kunci YouTube Data API dipasang saat APK dibuat (assets/kunci-api.txt), bukan disimpan di repositori. */
@@ -154,7 +204,7 @@ public class MainActivity extends Activity {
     }
 
     private synchronized String run(String cmd, String a, String b) throws Exception {
-        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("blokir", core.idBlokir()).put("left", core.left()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis())).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
+        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("blokir", core.idBlokir()).put("left", core.left()).put("total", core.total()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis(), kode(), hari())).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
         if (cmd.equals("tick")) { long l = core.tick(Integer.parseInt(a)); return core.sleeping() ? "0" : String.valueOf(l); }
         if (cmd.equals("limit")) { core.setLimit(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("addTime")) { core.addTime(Integer.parseInt(a)); return "true"; }
@@ -162,8 +212,9 @@ public class MainActivity extends Activity {
         if (cmd.equals("setuju")) { core.setujui(); return "true"; }
         if (cmd.equals("carikanal")) {
             final String q = a;
+            final boolean luas = b.equals("1");
             pool.execute(new Runnable() { public void run() {
-                js("App.temuan(" + JSONObject.quote(q) + "," + JSONObject.quote(feed.cari(q)) + ")");
+                js("App.temuan(" + JSONObject.quote(q) + "," + JSONObject.quote(feed.cari(q, luas)) + "," + (luas ? 1 : 0) + ")");
             }});
             return "true";
         }
@@ -194,11 +245,19 @@ public class MainActivity extends Activity {
         if (cmd.equals("teks")) return status.teks(a, System.currentTimeMillis());
         if (cmd.equals("cek")) {
             pool.execute(new Runnable() { public void run() {
-                status.cek(System.currentTimeMillis());
+                long t = System.currentTimeMillis();
+                status.cek(t);
+                feed.atur(kanal, status.luas(), status.batasLuas());
                 js("App.layanan()");
+                if (!pribadi()) hadir.lapor(hari(), t);
+                kanal.segarkan(t, status);
             }});
             return "true";
         }
+        if (cmd.equals("baca")) { status.baca(a, hari()); return "true"; }
+        if (cmd.equals("nanti")) { status.nanti(Integer.parseInt(a), System.currentTimeMillis()); return "true"; }
+        if (cmd.equals("unduh")) { unduhBaru(); return "true"; }
+        if (cmd.equals("unduhBatal")) { Unduh u = unduh; unduh = null; if (u != null) u.batalkan(); return "true"; }
         if (cmd.equals("opt")) { core.setOpt(a, Integer.parseInt(b)); return "true"; }
         if (cmd.equals("icon")) {
             final String id = a;
@@ -247,6 +306,10 @@ public class MainActivity extends Activity {
 
         public File target() {
             js("App.status('Menerima file dari HP...')");
+            return berkas();
+        }
+
+        File berkas() {
             // Android 6 ke bawah hanya bisa memasang dari alamat file biasa.
             File ext = Build.VERSION.SDK_INT < 24 ? getExternalCacheDir() : null;
             return ext != null ? new File(ext, "update.apk") : ApkProvider.file(MainActivity.this);
@@ -319,6 +382,12 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.App&&App.pause()", null);
         stopServer();
         web.onPause();
+        aman.run();
+    }
+    // RAM hampir habis: pemutar yang sedang tidak dipakai dibuang dulu.
+    @Override public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (web != null && (level == TRIM_MEMORY_RUNNING_CRITICAL || level >= TRIM_MEMORY_BACKGROUND)) js("window.App&&App.hemat()");
     }
     @Override protected void onStart() {
         super.onStart();
@@ -326,5 +395,5 @@ public class MainActivity extends Activity {
         web.onResume();
         web.evaluateJavascript("window.App&&App.cek()", null);
     }
-    @Override protected void onDestroy() { pool.shutdownNow(); stopServer(); if (web != null) web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { utas.removeCallbacksAndMessages(null); pool.shutdownNow(); stopServer(); if (web != null) web.destroy(); super.onDestroy(); }
 }
