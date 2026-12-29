@@ -18,7 +18,7 @@ import websocket
 
 P, DIR, PORT = 'com.layaranak.tv', 'build/update', 8123
 LAYAR = os.path.join(DIR, 'layar'); os.makedirs(LAYAR, exist_ok=True)
-gagal, nomor, SDK = [], [0], [0]
+gagal, nomor, SDK, hilang = [], [0], [0], []
 SABAR = float(os.environ.get('SABAR', '1'))  # emulator yang lambat butuh waktu lebih lama
 
 
@@ -103,7 +103,10 @@ def sambung(batas=60):
                 if ev('!!(window.App&&document.querySelector(".s"))'): return True
         except Exception as e: terakhir = e
         time.sleep(1)
-    print('tidak tersambung', locals().get('terakhir')); return False
+    print('tidak tersambung', locals().get('terakhir'), '| proses:', pid() or 'TIDAK ADA', '| tampil:', depan())
+    if not hilang and not pid():
+        hilang.append(1); potret('proses_hilang'); print('--- catatan Android'); print('\n'.join([x for x in adb('logcat', '-d', '-t', '4000').split('\n') if re.search('FATAL|AndroidRuntime|libc  |DEBUG   |layaranak|lowmemorykiller|lmkd|am_kill|chromium|RenderProcess', x)][-60:])[-9000:])
+    return False
 
 
 def ev(js):
@@ -234,7 +237,7 @@ def main():
     sdk = SDK[0] = int(sh('getprop', 'ro.build.version.sdk') or 0); print('Android', sh('getprop', 'ro.build.version.release'), 'API', sdk, sh('getprop', 'ro.product.model'))
     print('WebView', re.findall(r'(?:Current WebView package|versionName)[^\n]*', sh('dumpsys', 'webviewupdate') + '\n' + sh('dumpsys', 'package', 'com.android.webview') + '\n' + sh('dumpsys', 'package', 'com.google.android.webview'))[:3])
     s = http.server.ThreadingHTTPServer(('0.0.0.0', PORT), Server); threading.Thread(target=s.serve_forever, daemon=True).start()
-    sh('settings', 'put', 'global', 'window_animation_scale', '0'); sh('settings', 'put', 'global', 'hide_error_dialogs', '1'); sh('settings', 'put', 'system', 'screen_off_timeout', '1800000')
+    sh('settings', 'put', 'global', 'window_animation_scale', '0'); sh('settings', 'put', 'global', 'hide_error_dialogs', '1'); sh('settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed'); sh('settings', 'put', 'system', 'screen_off_timeout', '1800000')
     if sdk < 26: sh('settings', 'put', 'secure', 'install_non_market_apps', '0')
     adb('uninstall', P); print(adb('install', DIR + '/KanalKu-1.1.apk', t=240)); ok(versi() == 31, '1.1 terpasang')
 
