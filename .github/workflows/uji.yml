@@ -39,6 +39,16 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v5
       - run: bash gradlew assembleDebug
+      - name: Periksa konfigurasi uji dan sidik sertifikat
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/playlist-mouse-scroll' && github.repository == 'mhdr1zky/kanalku-app'
+        env:
+          KUNCI_API: ${{ secrets.KUNCI_API }}
+        run: |
+          if [ -z "$KUNCI_API" ]; then echo "::error::KUNCI_API belum tersedia"; exit 1; fi
+          echo "KUNCI_API tersedia"
+          unset KUNCI_API
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep 'certificate SHA-1 digest'
       # APK uji ditandatangani kunci sementara, jadi tidak bisa menimpa aplikasi yang sudah terpasang.
       - uses: actions/upload-artifact@v5
         with:
