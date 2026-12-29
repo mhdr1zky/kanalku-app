@@ -340,15 +340,23 @@ function cekV(){if(!/pribadi/.test(st.ver)){vC=1;cekL(1)}versiL();clearTimeout(v
 function titik(){var L=st.layanan||{},n=(L.kabar||[]).filter(function(x){return x.baru}).length+(L.baru&&!L.baru.ditunda?1:0);cls($('home'),'br',n>0);$('tkb').textContent=n||''}
 function tgl(x){var d=/^\d{4}-(\d\d)-(\d\d)$/.exec(x||''),n=new Date(),B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];if(!d)return'';return+d[1]===n.getMonth()+1&&+d[2]===n.getDate()?'Hari ini':+d[2]+' '+B[d[1]-1]}
 function tb2(f,t,y){return'<span class="b'+(y?' ye':'')+'" data-f="'+f+'">'+t+'</span>'}
-// Status unduhan: -2 belum, -1 gagal, 0-100 jalan, 101 siap dipasang.
-function versiL(){var L=st.layanan||{},b=L.baru,w=!!L.wajib&&!pinNow,h,X=$('vbx');if(!b&&!pinNow){home();return}if(!b){cls(X,'wj',false);X.innerHTML=/pribadi/.test(st.ver)?'<h1>Salinan pribadi</h1><p>Versi '+esc(st.ver)+' tidak menerima update otomatis. Kirim berkas APK barunya dari HP.</p><div class="bt">'+tb2('phone','Kirim lewat HP',1)+tb2('vnanti','Kembali')+'</div>':vC?'<h1>Memeriksa versi baru...</h1><p>Sebentar ya.</p><div class="bt">'+tb2('vnanti','Kembali',1)+'</div>':L.gagal?'<h1>Belum bisa memeriksa</h1><p>Periksa internet, lalu coba lagi.</p><div class="bt">'+tb2('versi','Coba lagi',1)+tb2('vnanti','Kembali')+'</div>':'<h1>KanalKu sudah versi terbaru</h1><p>Anda memakai versi '+esc(st.ver||'')+'. Kalau ada versi baru, muncul angka di tombol Orang tua.</p><div class="bt">'+tb2('vnanti','Kembali',1)+'</div>';show('versi');return}var V='Versi '+esc(b.nama);cls(X,'wj',w&&uP<0);
+// Status unduhan: -2 belum, -1 gagal, 0-100 jalan, 101 siap dipasang, 102 pemasang tidak bisa dibuka, 103 menunggu izin.
+var nP='';
+function pasangL(){var b=(st.layanan||{}).baru,X=$('vbx'),V='Versi '+esc(st.tunggu||nP||(b?b.nama:''));cls(X,'wj',false);
+ X.innerHTML=uP===101?'<h1>'+V+' siap dipasang</h1><p>Pilih Instal atau Perbarui di layar Android. PIN, kanal, dan pengaturan tetap tersimpan.</p><div class="bt">'+tb2('pasang','Ulangi',1)+tb2('vnanti','Kembali')+'</div>':
+  uP===102?'<h1>Pemasang tidak bisa dibuka</h1><p>Unduh versi baru lewat browser di github.com/triresal/kanalku-app, lalu pasang dari sana.</p><div class="bt">'+tb2('vnanti','Kembali',1)+'</div>':
+  '<h1>Izinkan KanalKu memasang update</h1><p>Cukup sekali. Di layar berikutnya, hidupkan izin untuk KanalKu, lalu tekan Kembali. Update dilanjutkan otomatis.</p><div class="bt">'+tb2('izin','Buka pengaturan',1)+tb2('vnanti','Nanti')+'</div>';show('versi')}
+// Android 8 ke atas menanyakan izin memasang, dan Android 11 ke atas menutup aplikasi saat izinnya diberikan. Karena itu updatenya dilanjutkan sendiri.
+function izin(){load();if(cur==='phone')call('phoneOff');nP=st.tunggu;uP=103;pasangL()}
+function teruskan(){nP=st.tunggu;uP=st.boleh?101:103;pasangL();if(st.boleh&&st.depan)call('pasang')}
+function lanjutP(){load();if(st.tunggu&&cur==='versi')teruskan()}
+function versiL(){if(uP>100){pasangL();return}var L=st.layanan||{},b=L.baru,w=!!L.wajib&&!pinNow,h,X=$('vbx');if(!b&&!pinNow){home();return}if(!b){cls(X,'wj',false);X.innerHTML=/pribadi/.test(st.ver)?'<h1>Salinan pribadi</h1><p>Versi '+esc(st.ver)+' tidak menerima update otomatis. Kirim berkas APK barunya dari HP.</p><div class="bt">'+tb2('phone','Kirim lewat HP',1)+tb2('vnanti','Kembali')+'</div>':vC?'<h1>Memeriksa versi baru...</h1><p>Sebentar ya.</p><div class="bt">'+tb2('vnanti','Kembali',1)+'</div>':L.gagal?'<h1>Belum bisa memeriksa</h1><p>Periksa internet, lalu coba lagi.</p><div class="bt">'+tb2('versi','Coba lagi',1)+tb2('vnanti','Kembali')+'</div>':'<h1>KanalKu sudah versi terbaru</h1><p>Anda memakai versi '+esc(st.ver||'')+'. Kalau ada versi baru, muncul angka di tombol Orang tua.</p><div class="bt">'+tb2('vnanti','Kembali',1)+'</div>';show('versi');return}var V='Versi '+esc(b.nama);cls(X,'wj',w&&uP<0);
  if(uP>=0&&uP<101)h='<h1>Mengunduh versi '+esc(b.nama)+'</h1><p>Setelah selesai, pilih Instal atau Perbarui di layar berikutnya.</p><div class="pr"><i id="uB" style="width:'+uP+'%"></i></div><div class="bt"><span class="ps" id="uN">'+uP+'%</span>'+tb2('ubatal','Batal',1)+'</div>';
- else if(uP===101)h='<h1>'+V+' siap dipasang</h1><p>Pilih Instal atau Perbarui di layar Android. Kalau diminta, izinkan KanalKu memasang aplikasi.</p><div class="bt">'+tb2('unduh','Ulangi',1)+tb2('vnanti','Kembali')+'</div>';
  else{h=(uP===-1?'<h1>Belum berhasil diunduh</h1><p>Periksa internet, lalu coba lagi. Bisa juga diunduh lewat browser di github.com/triresal/kanalku-app.</p>':w?'<h1>KanalKu perlu diperbarui</h1><p>Ayah bunda, pilih Perbarui untuk memasang versi baru. PIN dan kanal tetap tersimpan.</p>':'<h1>'+V+' sudah ada</h1><p>PIN, kanal, dan pengaturan tetap tersimpan.'+(b.sebelum?' Mohon diperbarui sebelum '+tgl(b.sebelum)+'.':'')+'</p>'+((b.isi||[]).length?'<ul>'+b.isi.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':''))+
   '<div class="bt">'+tb2('unduh',uP===-1?'Coba lagi':'Perbarui',1)+(w?tb2('exit','Tutup aplikasi'):tb2('vnanti',uP===-1?'Kembali':'Nanti'))+'</div>'+(w?'<div class="qk">'+qr(REPO)+'<br>Atau unduh lewat HP</div>':'')}
  X.innerHTML=h;show('versi')}
-function unduhan(p){var j=uP>=0&&uP<101&&p>=0&&p<101;if(uP===-2&&p!==101)return;uP=p;if(cur!=='versi')return;if(j&&$('uB')){$('uB').style.width=p+'%';$('uN').textContent=p+'%'}else versiL()}
-function vnanti(){var b=(st.layanan||{}).baru;if(b&&uP===-2)call('nanti',b.kode);uP=-2;vC=0;if(pinNow)parent('[data-f=versi]');else home()}
+function unduhan(p){var j=uP>=0&&uP<101&&p>=0&&p<101;if(uP===-2&&p<101)return;uP=p;if(cur!=='versi')return;if(j&&$('uB')){$('uB').style.width=p+'%';$('uN').textContent=p+'%'}else versiL()}
+function vnanti(){var b=(st.layanan||{}).baru;if(uP>100)call('tungguBatal');if(b&&uP===-2)call('nanti',b.kode);uP=-2;vC=0;if(pinNow)parent('[data-f=versi]');else home()}
 // ---- Pesan dari pembuat KanalKu ----
 function kabar(){return(st.layanan||{}).kabar||[]}
 var p1=null;
@@ -370,7 +378,7 @@ function sisa(){var e=$('left'),t=st.total||st.limit*60,p=t?Math.max(0,Math.min(
  e.innerHTML='<svg viewBox="0 0 60 60" data-p="'+Math.round(p*100)+'" data-w="'+w+'"><circle cx="30" cy="30" r="30" fill="#fff"/><circle cx="30" cy="30" r="24.2" fill="'+(p>.995?w:'#dfe6f2')+'"/>'+(p>0&&p<=.995?'<path d="M30 30V5.8A24.2 24.2 0 '+(p>.5?1:0)+' 1 '+x.toFixed(2)+' '+y.toFixed(2)+'Z" fill="'+w+'"/>':'')+'<circle cx="30" cy="30" r="4.200" fill="#fff"/></svg>Sisa '+mins(st.left)}
 var bukaT=0;
 function mulai(){load();cekL();draw();waktu();show('buka');bukaT=setTimeout(masuk,3600)}
-function masuk(){clearTimeout(bukaT);if(cur!=='buka')return;cls($('app'),'baru',true);home();setTimeout(function(){cls($('app'),'baru',false)},2600);setTimeout(function(){yt(function(){})},3000)}
+function masuk(){clearTimeout(bukaT);if(cur!=='buka')return;load();if(st.tunggu){pinNow='';teruskan();return}cls($('app'),'baru',true);home();setTimeout(function(){cls($('app'),'baru',false)},2600);setTimeout(function(){yt(function(){})},3000)}
 setInterval(waktu,5000);
 function pick(i){at0=i;kecK='';var x=st.items[i];if(x.type==='video')play(x,null,0,'home');else{epAt=null;setY($('detailG'),0);detail(x)}}
 
@@ -528,7 +536,7 @@ function act(e){var a=e.getAttribute('data-a'),i=+e.getAttribute('data-i'),f=e.g
  case'anim':call(f,st.anim?0:1);tema('[data-f=anim]');break;case'tema':tema();break;case'pt':call('opt','tema',a);load();tema();break;
  case'limit':case'bed':call(f,a);parent('[data-f='+f+'][data-a="'+a+'"]');break;
  case'more':call('addTime',a);parent('[data-f=more][data-a="'+a+'"]');break;case'ws':aturW(a);break;case'wk':geserW(-5);break;case'wt':geserW(5);break;case'wsimpan':simpanW();break;case'wbatal':batalW();break;
- case'versi':uP=uP===101||uP===-1?-2:uP;if((st.layanan||{}).baru)versiL();else cekV();break;case'unduh':uP=0;versiL();call('unduh');break;case'ubatal':uP=-2;call('unduhBatal');versiL();break;case'vnanti':vnanti();break;case'ngerti':if(p1)call('baca',p1.id);masukMenu();break;case'pesan':pesanL();break;case'psb':arahP=+a;pesanL(pH+ +a);break;case'pmenu':parent('[data-f=pesan]');break;case'luas':carik(1);break;
+ case'versi':uP=uP>100||uP===-1?-2:uP;if((st.layanan||{}).baru)versiL();else cekV();break;case'unduh':uP=0;nP='';versiL();call('unduh');break;case'izin':call('izin');break;case'pasang':call('pasang');break;case'ubatal':uP=-2;call('unduhBatal');versiL();break;case'vnanti':vnanti();break;case'ngerti':if(p1)call('baca',p1.id);masukMenu();break;case'pesan':pesanL();break;case'psb':arahP=+a;pesanL(pH+ +a);break;case'pmenu':parent('[data-f=pesan]');break;case'luas':carik(1);break;
  case'phone':phone();break;case'parent2':call('phoneOff');parent();break;case'edit':edit();break;case'pilih':pilih(e,i);break;case'avk':avideo();break;case'avp':avp(e,i);break;case'avs':avs();break;case'avmenu':parent('[data-f=avk]');break;case'tambahk':tambahk();break;case'ketik':ketik(a);break;case'carik':carik();break;case'tb':tambahi(e,i);break;case'semua':semua();break;case'selesai':selesai();break;
  case'setuju':call('setuju');pertama();break;case'privasi':case'syarat':teks(f);break;case'tutupt':tutupT();break;
  case'ulangi':delete feeds[det.id];detail(det);break;
@@ -652,6 +660,6 @@ document.addEventListener('touchend',function(){cls($('app'),'sentuh',false);var
 document.addEventListener('touchmove',function(e){var g=$(cur+'G'),y=e.touches[0].clientY,d=e.timeStamp-tl;if(!g)return;if(d>0){yv=yv*.4+(y-yl)/d*.6;yl=y;tl=e.timeStamp}cls($('app'),'sentuh',true);setY(g,batas(g,g0-(y-y0)/zoom))},{passive:true});
 // Bila TV tidak kuat, gerakan yang paling berat dimatikan sendiri.
 setTimeout(function(){var n=0,t=0;function f(x){if(!t)t=x;n++;if(x-t<2000)requestAnimationFrame(f);else if(cur==='home'&&n<48)$('app').classList.add('pelan')}requestAnimationFrame(f)},6000);
-return{key:key,tekan:tekan,lepas:lepas,unduhan:unduhan,blokiran:judulV,feed:got,more:more,icon:gotIcon,temuan:temuan,hemat:function(){if(cur!=='play')buang()},pause:function(){lepas();if(cur==='play'){save();done();buang()}else if(cur==='phone'){call('phoneOff');home()}else if(cur==='versi')pinNow='';else if(cur&&cur!=='detail'&&cur!=='cari')home();if(cur!=='play')buang()},refresh:load,qr:qr,status:function(t){if(cur==='phone')$('pst').textContent=t},start:home,mulai:mulai,cek:cekL,layanan:layanan}})();
+return{key:key,tekan:tekan,lepas:lepas,unduhan:unduhan,izin:izin,lanjut:lanjutP,blokiran:judulV,feed:got,more:more,icon:gotIcon,temuan:temuan,hemat:function(){if(cur!=='play')buang()},pause:function(){lepas();if(cur==='play'){save();done();buang()}else if(cur==='phone'){call('phoneOff');home()}else if(cur==='versi')pinNow='';else if(cur&&cur!=='detail'&&cur!=='cari')home();if(cur!=='play')buang()},refresh:load,qr:qr,status:function(t){if(cur==='phone')$('pst').textContent=t},start:home,mulai:mulai,cek:cekL,layanan:layanan}})();
 App.mulai();
 </script></body></html>

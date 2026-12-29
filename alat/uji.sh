@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 JSON_JAR=${JSON_JAR:-/usr/share/maven-repo/org/json/json/debian-android/json-debian-android.jar}
 PAKET=app/src/main/java/com/layaranak/tv
 mkdir -p build/uji/kelas
-javac -nowarn -encoding UTF-8 -d build/uji/kelas -cp "$JSON_JAR" $PAKET/{Core,Feed,PhoneServer,Status,Kanal,Hadir,Unduh}.java uji/T.java
+javac -nowarn -encoding UTF-8 -d build/uji/kelas -cp "$JSON_JAR" $PAKET/{Core,Feed,PhoneServer,Status,Kanal,Hadir,Unduh,Sertifikat}.java uji/T.java
 java -cp "build/uji/kelas:$JSON_JAR" T x > build/uji/mesin.log 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null || true' EXIT

@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     private Hadir hadir;
     private Core.Store store;
     private volatile Unduh unduh;
+    private volatile boolean aktif;
     private final java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(3);
     private PhoneServer server;
     /** Hanya halaman kita yang tahu kunci ini; iframe YouTube tidak bisa memanggil jembatan. */
@@ -60,6 +61,9 @@ public class MainActivity extends Activity {
             public String get(String k) { return p.getString(k, null); }
             public void put(String k, String v) { p.edit().putString(k, v).apply(); }
         };
+        if (Build.VERSION.SDK_INT < 26) try {
+            javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(Sertifikat.pabrik(new String(asset("akar.pem"), "UTF-8")));
+        } catch (Exception e) { /* tetap memakai daftar bawaan Android */ }
         feed = new Feed(store, kunciApi(), getPackageName(), sidik());
         status = new Status(store, pribadi());
         String db = "";
@@ -78,6 +82,7 @@ public class MainActivity extends Activity {
         p.edit().putString("mulai", "1").commit();
         aman = new Runnable() { public void run() { p.edit().putString("mulai", "0").apply(); } };
         utas.postDelayed(aman, 60000);
+        pool.execute(new Runnable() { public void run() { new Updates().bersihkan(); }});
         try { web = new WebView(this); } catch (RuntimeException e) {
             android.widget.TextView t = new android.widget.TextView(this);
             t.setTextSize(24);
@@ -204,7 +209,8 @@ public class MainActivity extends Activity {
     }
 
     private synchronized String run(String cmd, String a, String b) throws Exception {
-        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("blokir", core.idBlokir()).put("left", core.left()).put("total", core.total()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis(), kode(), hari())).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
+        final Updates up = new Updates();
+        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("blokir", core.idBlokir()).put("left", core.left()).put("total", core.total()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis(), kode(), hari())).put("tunggu", up.tunggu()).put("boleh", up.boleh()).put("depan", aktif).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
         if (cmd.equals("tick")) { long l = core.tick(Integer.parseInt(a)); return core.sleeping() ? "0" : String.valueOf(l); }
         if (cmd.equals("limit")) { core.setLimit(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("addTime")) { core.addTime(Integer.parseInt(a)); return "true"; }
@@ -258,6 +264,17 @@ public class MainActivity extends Activity {
         if (cmd.equals("baca")) { status.baca(a, hari()); return "true"; }
         if (cmd.equals("nanti")) { status.nanti(Integer.parseInt(a), System.currentTimeMillis()); return "true"; }
         if (cmd.equals("unduh")) { unduhBaru(); return "true"; }
+        if (cmd.equals("izin")) { runOnUiThread(new Runnable() { public void run() { new Updates().bukaIzin(); }}); return "true"; }
+        if (cmd.equals("tungguBatal")) { store.put("tunggu", ""); return "true"; }
+        if (cmd.equals("pasang")) {
+            pool.execute(new Runnable() { public void run() {
+                Updates u = new Updates();
+                File f = u.berkas();
+                try { if (f.exists() && !u.check(f).has("error")) { u.install(f); return; } } catch (Exception e) { /* unduh ulang */ }
+                unduhBaru();
+            }});
+            return "true";
+        }
         if (cmd.equals("unduhBatal")) { Unduh u = unduh; unduh = null; if (u != null) u.batalkan(); return "true"; }
         if (cmd.equals("opt")) { core.setOpt(a, Integer.parseInt(b)); return "true"; }
         if (cmd.equals("icon")) {
@@ -332,13 +349,50 @@ public class MainActivity extends Activity {
             return no == null ? new JSONObject().put("ver", p.versionName) : new JSONObject().put("error", no);
         }
 
-        public void install(final File f) {
+        /** Android 8 ke atas: orang tua perlu mengizinkan KanalKu memasang aplikasi, cukup sekali. */
+        boolean boleh() { return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls(); }
+
+        /** Versi yang sudah siap tetapi masih menunggu izin. Dicatat, karena Android 11 ke atas menutup aplikasi saat izinnya diberikan. */
+        String tunggu() {
+            String[] v = String.valueOf(store.get("tunggu")).split(" ");
+            if (v.length != 3) return "";
+            try {
+                long k = System.currentTimeMillis() - Long.parseLong(v[2]);
+                return k >= 0 && k < 30 * 60000L && Integer.parseInt(v[0]) >= kode() && berkas().exists() ? v[1] : "";
+            } catch (NumberFormatException e) { return ""; }
+        }
+
+        @SuppressWarnings("deprecation")
+        public void install(File f) {
+            PackageInfo p = getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
+            if (!boleh() && p != null) {
+                store.put("tunggu", p.versionCode + " " + String.valueOf(p.versionName).replace(" ", "") + " " + System.currentTimeMillis());
+                js("App.izin()");
+            } else buka(f);
+        }
+
+        /** Izin "pasang aplikasi" untuk KanalKu. Bila layarnya tidak ada, pemasang Android sendiri yang menanyakannya. */
+        void bukaIzin() {
+            aman.run();
+            try { startActivity(new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + getPackageName()))); }
+            catch (RuntimeException e) { buka(berkas()); }
+        }
+
+        /** Berkas lama yang sudah terpasang atau tidak jadi dipasang. */
+        void bersihkan() {
+            File f = berkas();
+            if (tunggu().isEmpty() && f.exists() && System.currentTimeMillis() - f.lastModified() > 3600000L) f.delete();
+        }
+
+        void buka(final File f) {
+            store.put("tunggu", "");
             web.postDelayed(new Runnable() { public void run() {
                 Intent i = new Intent(Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 f.setReadable(true, false);
                 i.setDataAndType(Build.VERSION.SDK_INT >= 24 ? ApkProvider.URI : Uri.fromFile(f), "application/vnd.android.package-archive");
-                try { startActivity(i); } catch (RuntimeException e) { js("App.status('Pemasang Android tidak bisa dibuka di perangkat ini.')"); }
-            }}, 1500);
+                aman.run(); // Android menutup aplikasi saat memasang; itu bukan tanda perangkatnya tidak kuat.
+                try { startActivity(i); } catch (RuntimeException e) { js("App.status('Pemasang Android tidak bisa dibuka di perangkat ini.');App.unduhan(102)"); }
+            }}, server != null ? 1500 : 300); // Halaman HP perlu waktu untuk menerima jawabannya.
         }
     }
 
@@ -396,5 +450,12 @@ public class MainActivity extends Activity {
         web.onResume();
         web.evaluateJavascript("window.App&&App.cek()", null);
     }
+    // Kembali dari pengaturan izin: update yang tadi menunggu dilanjutkan. Di TV pengaturannya hanya panel di samping, jadi onStart tidak dipanggil.
+    @Override protected void onResume() {
+        super.onResume();
+        aktif = true;
+        if (web != null) web.evaluateJavascript("window.App&&App.lanjut()", null);
+    }
+    @Override protected void onPause() { aktif = false; super.onPause(); }
     @Override protected void onDestroy() { utas.removeCallbacksAndMessages(null); pool.shutdownNow(); stopServer(); if (web != null) web.destroy(); super.onDestroy(); }
 }
