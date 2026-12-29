@@ -1,0 +1,83 @@
+name: Uji update di Android
+
+# Memasang 1.1 di emulator, lalu memperbaruinya dari dalam aplikasi dengan tombol remote.
+# APK-nya khusus uji: kunci sementara dan alamat server uji, jadi tidak pernah sampai ke pengguna.
+on:
+  workflow_dispatch:
+  push:
+    branches: [uji-update]
+
+permissions:
+  contents: read
+
+env:
+  GITHUB_URL_UJI: https://github.com/google/google-java-format/releases/download/v1.22.0/google-java-format-1.22.0.jar
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+      - run: bash alat/apk_uji_update.sh
+      - name: Sertifikat GitHub
+        run: |
+          for h in github.com raw.githubusercontent.com api.github.com release-assets.githubusercontent.com objects.githubusercontent.com; do
+            echo "== $h"; openssl s_client -connect $h:443 -servername $h -showcerts </dev/null 2>/dev/null | grep -E '^ *[0-9] s:|^ *i:'
+          done
+      - uses: actions/upload-artifact@v5
+        with:
+          name: apk-uji-update
+          path: build/update/*.apk
+          retention-days: 1
+
+  emulator:
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nama: hp-android5, api: 21, target: default, arch: x86, profile: Nexus 5 }
+          - { nama: hp-android7, api: 24, target: default, arch: x86, profile: Nexus 5 }
+          - { nama: tv-android9, api: 28, target: android-tv, arch: x86, profile: tv_1080p }
+          - { nama: tv-android11, api: 30, target: android-tv, arch: x86, profile: tv_1080p }
+          - { nama: tv-android14, api: 34, target: android-tv, arch: x86, profile: tv_1080p }
+          - { nama: hp-android15, api: 35, target: google_apis, arch: x86_64, profile: pixel_6 }
+    name: ${{ matrix.nama }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: apk-uji-update
+          path: build/update
+      - run: pip install websocket-client
+      - run: echo "GITHUB_SHA_UJI=$(curl -sL "$GITHUB_URL_UJI" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_ENV"
+      - name: Nyalakan KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: ${{ matrix.profile }}
+          ram-size: 2048M
+          disk-size: 4096M
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: python3 -u uji/uji_update.py
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: layar-${{ matrix.nama }}
+          path: build/update/layar
+          retention-days: 7

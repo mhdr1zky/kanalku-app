@@ -337,7 +337,8 @@ public class MainActivity extends Activity {
                 Intent i = new Intent(Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 f.setReadable(true, false);
                 i.setDataAndType(Build.VERSION.SDK_INT >= 24 ? ApkProvider.URI : Uri.fromFile(f), "application/vnd.android.package-archive");
-                try { startActivity(i); } catch (RuntimeException e) { js("App.status('Pemasang Android tidak bisa dibuka di perangkat ini.')"); }
+                aman.run(); // Android menutup aplikasi saat memasang; itu bukan tanda perangkatnya tidak kuat.
+                try { startActivity(i); } catch (RuntimeException e) { js("App.status('Pemasang Android tidak bisa dibuka di perangkat ini.');App.unduhan(102)"); }
             }}, 1500);
         }
     }
