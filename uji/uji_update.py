@@ -224,9 +224,9 @@ def izin_lalu_pasang(kode, sdk):
 
 
 def buka():
-    sh('input', 'keyevent', '19')  # sesudah layar disentuh, Android menelan satu tombol panah pertama
     sh('am', 'start', '-n', P + '/.MainActivity')
-    return sambung(90) and tunggu(lambda: layar() not in (None, '', 'buka'), 40, 'aplikasi terbuka')
+    siap = sambung(90) and tunggu(lambda: layar() not in (None, '', 'buka'), 40, 'aplikasi terbuka')
+    tekan('up'); return siap  # sesudah layar disentuh, Android menelan satu tombol panah pertama
 
 
 def masuk_menu():
