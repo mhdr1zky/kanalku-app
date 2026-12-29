@@ -22,7 +22,7 @@ public class Status {
         "https://api.github.com/repos/triresal/kanalku-status/contents/kabar.json"};
     static final Pattern APK = Pattern.compile("https://github\\.com/triresal/kanalku-app/releases/download/v[\\w.]{1,12}/KanalKu-[\\w.]{1,12}\\.apk");
     /** Berkas yang tidak terbaca padahal internet jalan masih ditoleransi selama ini. */
-    static final long TOLERANSI = 24 * 3600000L;
+    static final long TOLERANSI = 3 * 86400000L;
     static final long NANTI = 3 * 86400000L;
 
     private final Core.Store s;

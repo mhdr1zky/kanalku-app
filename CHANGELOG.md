@@ -16,6 +16,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 - **Update dilanjutkan sendiri** setelah izin memasang diberikan, juga kalau Android menutup KanalKu saat itu.
 - KanalKu terbuka lagi sendiri kalau Android menghentikan mesin webnya karena RAM habis.
 - **Mouse dan air mouse.** Daftar bisa digulir dengan roda atau ditarik.
+- Kalau status di GitHub tidak terbaca, aplikasi baru berhenti setelah 3 hari, bukan 24 jam.
+- Latar mengisi seluruh layar di HP berponi.
 - Halaman kanal selalu terbuka dari atas.
 - Jumlah perangkat aktif dihitung sekali sehari, tanpa ID perangkat. Lihat [kebijakan privasi](PRIVASI.md).
 

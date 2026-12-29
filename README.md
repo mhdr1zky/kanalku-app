@@ -77,7 +77,7 @@ KanalKu tidak meminta nama, foto, lokasi, atau akun anak. PIN, daftar kanal, dan
 
 ## Yang perlu diketahui
 
-- **Aplikasi bisa dihentikan dari jauh.** Pembuat KanalKu bisa menghentikan semua aplikasi yang diunduh dari halaman ini jika ada masalah. Saat itu muncul layar "KanalKu sedang istirahat". Layar yang sama muncul jika status layanan di GitHub tidak terbaca selama 24 jam padahal internet jalan.
+- **Aplikasi bisa dihentikan dari jauh.** Pembuat KanalKu bisa menghentikan semua aplikasi yang diunduh dari halaman ini jika ada masalah. Saat itu muncul layar "KanalKu sedang istirahat". Layar yang sama muncul jika status layanan di GitHub tidak terbaca selama 3 hari padahal internet jalan (24 jam di versi 1.0).
 - **Ada jatah harian.** YouTube membatasi jumlah permintaan daftar video per hari untuk seluruh pengguna. Kalau habis, kanal yang belum tersimpan baru bisa dibuka lagi setelah jatahnya diisi ulang.
 - **Resolusi mengikuti internet.** YouTube yang menentukannya secara otomatis.
 

@@ -44,7 +44,7 @@ Aplikasi membaca satu berkas di repositori publik [kanalku-status](https://githu
 
 - Isi `aktif`: aplikasi berjalan.
 - Isi `berhenti`: layar "KanalKu sedang istirahat" muncul di semua perangkat yang memakai APK rilis, biasanya dalam 5-10 menit, berikut pesannya.
-- Berkas tidak terbaca padahal internet jalan: aplikasi berhenti setelah 24 jam.
+- Berkas tidak terbaca padahal internet jalan: aplikasi berhenti setelah 3 hari. Di versi 1.0 setelah 24 jam.
 
 Pesan, versi terbaru, dan versi minimal juga ditulis di `kabar.json`. Caranya ada di README repositori itu.
 

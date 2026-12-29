@@ -56,6 +56,11 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= 28) { // HP berponi: latar mengisi seluruh layar, tanpa garis hitam di sisinya.
+            WindowManager.LayoutParams l = getWindow().getAttributes();
+            l.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(l);
+        }
         final SharedPreferences p = getSharedPreferences("layar", MODE_PRIVATE);
         store = new Core.Store() {
             public String get(String k) { return p.getString(k, null); }

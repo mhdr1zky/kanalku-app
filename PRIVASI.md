@@ -23,7 +23,7 @@ Dengan memakai KanalKu, Anda juga menyetujui Ketentuan Layanan YouTube. KanalKu 
 
 ## Pemeriksaan layanan
 
-Saat dibuka dan setiap 5 menit, aplikasi membaca satu berkas publik di GitHub untuk mengetahui apakah KanalKu masih aktif. Kalau berkas itu tidak terbaca selama 24 jam padahal internet jalan, aplikasi berhenti sementara. Tidak ada data pengguna yang dikirim. GitHub melihat alamat IP seperti pada kunjungan situs biasa.
+Saat dibuka dan setiap 5 menit, aplikasi membaca satu berkas publik di GitHub untuk mengetahui apakah KanalKu masih aktif. Kalau berkas itu tidak terbaca selama 3 hari padahal internet jalan (24 jam di versi 1.0), aplikasi berhenti sementara. Tidak ada data pengguna yang dikirim. GitHub melihat alamat IP seperti pada kunjungan situs biasa.
 
 **1.1:** Berkas itu juga berisi pesan untuk orang tua dan keterangan versi terbaru. Beberapa kali sehari aplikasi membaca daftar kanal untuk pencarian. Versi baru diunduh dari GitHub hanya setelah orang tua memilih **Perbarui**.
 
