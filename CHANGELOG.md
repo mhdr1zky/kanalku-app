@@ -5,7 +5,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 ## 1.1 - sedang diuji
 
 - **Menu orang tua baru.** Pengaturan waktu ada di satu kartu, dan menu lainnya menjadi ubin berikon.
-- **Timer untuk anak.** Lingkaran di halaman utama makin habis, dari hijau ke kuning lalu merah, jadi anak yang belum bisa membaca juga tahu.
+- **Timer untuk anak.** Di halaman utama, roket berjalan menuju bulan (di tema bunga, lebah menuju bunga). Jalurnya berubah dari hijau ke kuning lalu merah, jadi anak yang belum bisa membaca juga tahu kapan waktunya habis.
+- Tombol **Orang tua** di halaman utama dibuat lebih kalem dengan ikon gembok.
 - **Atur waktu sendiri.** Waktu nonton dan tambahannya per 5 menit, jam tidur per 15 menit. Pilihan jam tidur sekarang 20.00, 20.30, 21.00, dan 21.30.
 - **Kecepatan video** 0,5x, 0,75x, dan 1x di bilah kontrol.
 - **Pesan dan versi baru.** Kabar dari KanalKu ada di menu orang tua, dan versi baru bisa diunduh langsung dari aplikasi.
