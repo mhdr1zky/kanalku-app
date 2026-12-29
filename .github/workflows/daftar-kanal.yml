@@ -22,6 +22,13 @@ on:
       kata:
         description: Kata lain untuk mencarinya, dipisah spasi. Boleh dikosongkan
         type: string
+      resmi:
+        description: Kanal resmi pembuatnya? Yang belum yakin muncul paling bawah
+        type: choice
+        options:
+          - Ya, resmi
+          - Belum yakin
+        default: Ya, resmi
 
 permissions:
   contents: write
@@ -41,6 +48,7 @@ jobs:
           KANAL: ${{ inputs.kanal }}
           NAMA: ${{ inputs.nama }}
           KATA: ${{ inputs.kata }}
+          RESMI: ${{ inputs.resmi }}
         run: python3 alat/kanal.py
       - name: Simpan
         run: |

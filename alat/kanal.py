@@ -1,6 +1,6 @@
 """Menambah, mengubah, atau menghapus kanal di daftar pencarian KanalKu (app/src/main/assets/kanal.json).
 
-Dijalankan dari Actions → Daftar kanal. Isian dibaca dari variabel lingkungan AKSI, KANAL, NAMA, dan KATA.
+Dijalankan dari Actions → Daftar kanal. Isian dibaca dari variabel lingkungan AKSI, KANAL, NAMA, KATA, dan RESMI.
 Aplikasi versi 1.1 ke atas membaca daftar ini dari GitHub beberapa kali sehari, jadi tidak perlu rilis baru.
 Yang disimpan hanya ID kanal dan nama yang ditulis sendiri. Memakai sekitar 3 unit per kanal, tanpa jatah pencarian."""
 import json, os, re, sys, urllib.error, urllib.parse, urllib.request
@@ -57,7 +57,7 @@ def label(uc):
     return 'Untuk anak' if v and sum(bool(x['status'].get('madeForKids')) for x in v) >= len(v) * .8 else 'Cek dulu isinya'
 
 
-def ubah(o, aksi, kanal, nama='', kata=''):
+def ubah(o, aksi, kanal, nama='', kata='', resmi=True):
     """Mengubah o di tempat dan mengembalikan baris ringkasan."""
     hasil, awal = [], json.dumps(o['kanal'])
     for t, n, k in pisah(kanal, nama, kata):
@@ -74,8 +74,10 @@ def ubah(o, aksi, kanal, nama='', kata=''):
         c = c[0]; ada = next((x for x in o['kanal'] if x[0] == c['id']), None)
         if not n and not ada: raise ValueError('Nama yang tampil belum ditulis untuk %s' % t)
         if len(n) > 40 or len(k) > 80: raise ValueError('Nama paling panjang 40 huruf dan kata lain 80 huruf')
-        if ada: ada[1:] = [n or ada[1], k or ada[2]]
-        else: o['kanal'].append([c['id'], n, k])
+        # Angka 1 di akhir baris = belum dipastikan resmi, jadi muncul setelah kanal resmi.
+        tanda = [] if resmi else [1]
+        if ada: ada[1:] = [n or ada[1], k or ada[2]] + tanda
+        else: o['kanal'].append([c['id'], n, k] + tanda)
         hasil.append((n or ada[1], '[%s](https://www.youtube.com/channel/%s)' % (c['snippet'].get('customUrl') or 'buka', c['id']), c.get('statistics', {}).get('subscriberCount', '-'), label(c['id']), 'Diperbarui' if ada else 'Ditambahkan'))
     if json.dumps(o['kanal']) != awal: o['versi'] += 1
     if len(o['kanal']) > MAKS_KANAL or len(teks(o)) > MAKS_HURUF: raise ValueError('Daftarnya sudah penuh')
@@ -88,7 +90,7 @@ def teks(o): return '{"versi":%d,"kanal":[\n%s\n]}\n' % (o['versi'], ',\n'.join(
 if __name__ == '__main__':
     e = os.environ
     o = json.load(open(BERKAS, encoding='utf-8'))
-    try: h = ubah(o, e['AKSI'], e.get('KANAL', ''), e.get('NAMA', ''), e.get('KATA', ''))
+    try: h = ubah(o, e['AKSI'], e.get('KANAL', ''), e.get('NAMA', ''), e.get('KATA', ''), e.get('RESMI') != 'Belum yakin')
     except ValueError as x: print('::error title=Daftar belum diubah::%s' % x); sys.exit(1)
     with open(BERKAS, 'w', encoding='utf-8') as f: f.write(teks(o))
     r = '## %d kanal di daftar pencarian\n\n| Kanal | YouTube | Pelanggan | Label di aplikasi | Hasil |\n| --- | --- | ---: | --- | --- |\n' % len(o['kanal'])

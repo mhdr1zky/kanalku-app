@@ -364,7 +364,7 @@ var bukaT=0;
 function mulai(){load();cekL();draw();waktu();show('buka');bukaT=setTimeout(masuk,3600)}
 function masuk(){clearTimeout(bukaT);if(cur!=='buka')return;cls($('app'),'baru',true);home();setTimeout(function(){cls($('app'),'baru',false)},2600);setTimeout(function(){yt(function(){})},3000)}
 setInterval(waktu,5000);
-function pick(i){at0=i;var x=st.items[i];if(x.type==='video')play(x,null,0,'home');else{epAt=null;setY($('detailG'),0);detail(x)}}
+function pick(i){at0=i;kecK='';var x=st.items[i];if(x.type==='video')play(x,null,0,'home');else{epAt=null;setY($('detailG'),0);detail(x)}}
 
 // ---- Pertama dibuka: setuju, buat PIN, pilih kanal ----
 var awalan=false,asalT='awal',KONTAK='__KONTAK__';

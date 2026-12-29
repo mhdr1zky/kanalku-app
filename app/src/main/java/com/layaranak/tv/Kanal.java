@@ -16,9 +16,10 @@ import org.json.JSONObject;
 public class Kanal {
     static final String SUMBER = "https://raw.githubusercontent.com/triresal/kanalku-app/main/app/src/main/assets/kanal.json";
     /** Satu kanal: id berawalan UU, nama, dan kata lain untuk mencarinya. */
-    public static class Isi { String id, nama, kata; int urut, nilai; }
+    public static class Isi { String id, nama, kata; int urut, nilai; boolean belum; }
 
     public static String nama(Isi k) { return k.nama; }
+    public static int jumlah(String t) { return urai(t).size(); }
 
     private final Core.Store s;
     private List<Isi> isi;
@@ -31,7 +32,7 @@ public class Kanal {
 
     private static int versi(String t) { try { return new JSONObject(t).optInt("versi"); } catch (Exception e) { return 0; } }
 
-    /** {"versi":1,"kanal":[["UC...","Nama","kata lain"], ...]} */
+    /** {"versi":1,"kanal":[["UC...","Nama","kata lain"], ...]}. Angka 1 di akhir baris = belum dipastikan resmi. */
     static List<Isi> urai(String t) {
         List<Isi> r = new ArrayList<Isi>();
         if (t == null || t.length() > 60000) return r;
@@ -45,6 +46,7 @@ public class Kanal {
                 k.nama = x.getString(1).trim();
                 k.kata = polos(k.nama + " " + x.optString(2));
                 k.urut = i;
+                k.belum = x.optInt(3) == 1;
                 r.add(k);
             }
         } catch (JSONException e) { r.clear(); }
@@ -104,7 +106,8 @@ public class Kanal {
                 }
             }
             if (nilai == 0) continue;
-            k.nilai = nilai;
+            // Kanal resmi didahulukan. Yang belum dipastikan hanya naik bila namanya diketik persis.
+            k.nilai = k.belum && nilai < 9 ? 1 : nilai;
             r.add(k);
         }
         Collections.sort(r, new Comparator<Isi>() { public int compare(Isi a, Isi b) { return a.nilai != b.nilai ? b.nilai - a.nilai : a.urut - b.urut; } });
