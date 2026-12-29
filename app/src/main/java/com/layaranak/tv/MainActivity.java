@@ -212,7 +212,7 @@ public class MainActivity extends Activity {
 
     private synchronized String run(String cmd, String a, String b) throws Exception {
         final Updates up = new Updates();
-        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("blokir", core.idBlokir()).put("left", core.left()).put("total", core.total()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis(), kode(), hari())).put("tunggu", up.tunggu()).put("boleh", up.boleh()).put("depan", aktif).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
+        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("blokir", core.idBlokir()).put("left", core.left()).put("total", core.total()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis(), kode(), hari())).put("tunggu", up.tunggu()).put("boleh", up.boleh()).put("lama", Build.VERSION.SDK_INT < 26).put("depan", aktif).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
         if (cmd.equals("tick")) { long l = core.tick(Integer.parseInt(a)); return core.sleeping() ? "0" : String.valueOf(l); }
         if (cmd.equals("limit")) { core.setLimit(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("addTime")) { core.addTime(Integer.parseInt(a)); return "true"; }
@@ -351,8 +351,12 @@ public class MainActivity extends Activity {
             return no == null ? new JSONObject().put("ver", p.versionName) : new JSONObject().put("error", no);
         }
 
-        /** Android 8 ke atas: orang tua perlu mengizinkan KanalKu memasang aplikasi, cukup sekali. */
-        boolean boleh() { return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls(); }
+        /** Izin memasang aplikasi, cukup sekali: per aplikasi di Android 8 ke atas, "Sumber tidak dikenal" untuk semua di bawahnya. */
+        @SuppressWarnings("deprecation")
+        boolean boleh() {
+            return Build.VERSION.SDK_INT >= 26 ? getPackageManager().canRequestPackageInstalls()
+                : android.provider.Settings.Secure.getInt(getContentResolver(), "install_non_market_apps", 1) == 1;
+        }
 
         /** Versi yang sudah siap tetapi masih menunggu izin. Dicatat, karena Android 11 ke atas menutup aplikasi saat izinnya diberikan. */
         String tunggu() {
@@ -373,10 +377,13 @@ public class MainActivity extends Activity {
             } else buka(f);
         }
 
-        /** Izin "pasang aplikasi" untuk KanalKu. Bila layarnya tidak ada, pemasang Android sendiri yang menanyakannya. */
+        /** Membuka layar izinnya. Bila layar itu tidak ada, pemasang Android sendiri yang menanyakannya. */
         void bukaIzin() {
             aman.run();
-            try { startActivity(new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + getPackageName()))); }
+            try {
+                startActivity(Build.VERSION.SDK_INT >= 26 ? new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + getPackageName()))
+                    : new Intent("android.settings.SECURITY_SETTINGS"));
+            }
             catch (RuntimeException e) { buka(berkas()); }
         }
 

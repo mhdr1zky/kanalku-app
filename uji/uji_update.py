@@ -18,7 +18,7 @@ import websocket
 
 P, DIR, PORT = 'com.layaranak.tv', 'build/update', 8123
 LAYAR = os.path.join(DIR, 'layar'); os.makedirs(LAYAR, exist_ok=True)
-gagal, nomor = [], [0]
+gagal, nomor, SDK = [], [0], [0]
 SABAR = float(os.environ.get('SABAR', '1'))  # emulator yang lambat butuh waktu lebih lama
 
 
@@ -94,6 +94,7 @@ def sambung(batas=60):
     akhir = time.time() + batas
     while time.time() < akhir:
         try:
+            if ws[0]: ws[0].close(); ws[0] = None  # DevTools hanya melayani satu sambungan
             n = pid()
             if n:
                 adb('forward', 'tcp:9222', 'localabstract:webview_devtools_remote_' + n)
@@ -175,12 +176,13 @@ def depan():
     m = re.search(r'(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*? ([\w.]+)/', sh('dumpsys', 'activity', 'activities')); return m.group(1) if m else ''
 
 
-def boleh(): return 'allow' in sh('cmd', 'appops', 'get', P, 'REQUEST_INSTALL_PACKAGES')
+def boleh(): return 'allow' in sh('cmd', 'appops', 'get', P, 'REQUEST_INSTALL_PACKAGES') if SDK[0] >= 26 else sh('settings', 'get', 'secure', 'install_non_market_apps') == '1'
 
 
 def beri_izin(batas=90):
     """Menghidupkan KanalKu di pengaturan "Install unknown apps", lalu Kembali, seperti petunjuk di layar."""
     akhir = time.time() + batas * SABAR
+    if SDK[0] < 26: ok(tunggu(lambda: 'settings' in depan(), 15), 'pengaturan keamanan terbuka'); potret('pengaturan_lama'); sh('settings', 'put', 'secure', 'install_non_market_apps', '1'); return boleh()
     while time.time() < akhir and not boleh():
         L = simpul(); print('  pengaturan:', ' | '.join(n['t'] for n in L if n['t'])[:600], flush=True)
         nama = [n for n in L if n['t'] == P or n['t'] == 'KanalKu']; saklar = [n for n in L if n['c'] and not n['on']]
@@ -204,7 +206,6 @@ def pasang(kode, batas=240):
         lalu = semua; diam += 1
         tombol = ada('INSTALL|UPDATE|Install anyway|Continue')
         if tombol and tombol['p'] != P: potret('pemasang'); sentuh(tombol); langkah.append('pasang')
-        elif ada('Settings') and re.search('unknown|not allowed|security', semua, re.I) and tombol is None and 'packageinstaller' in depan(): langkah.append('pemasang meminta izin sendiri'); sentuh(ada('Settings')); beri_izin(); sh('input', 'keyevent', '4')
         elif depan() != P and diam == 8:
             potret('tertutup'); langkah.append('KanalKu dibuka lagi'); sh('am', 'start', '-n', P + '/.MainActivity')
         time.sleep(1.5)
@@ -212,7 +213,7 @@ def pasang(kode, batas=240):
 
 
 def izin_lalu_pasang(kode, sdk):
-    if sdk >= 26:
+    if not boleh():
         ok(tunggu(lambda: 'Izinkan memasang' in teks('#vbx'), 60, 'halaman izin'), 'halaman izin memasang tampil di TV'); potret('halaman_izin'); lama = pid()
         ok(fokus() == 'Buka pengaturan', 'fokus di Buka pengaturan'); tekan('ok'); time.sleep(2); ok(beri_izin(), 'izin diberikan di pengaturan Android'); sh('input', 'keyevent', '4'); time.sleep(2)
         print('  sesudah izin: proses', 'sama' if pid() == lama else 'ditutup Android', '| tampil:', depan(), flush=True)
@@ -230,10 +231,11 @@ def masuk_menu():
 
 
 def main():
-    sdk = int(sh('getprop', 'ro.build.version.sdk') or 0); print('Android', sh('getprop', 'ro.build.version.release'), 'API', sdk, sh('getprop', 'ro.product.model'))
+    sdk = SDK[0] = int(sh('getprop', 'ro.build.version.sdk') or 0); print('Android', sh('getprop', 'ro.build.version.release'), 'API', sdk, sh('getprop', 'ro.product.model'))
     print('WebView', re.findall(r'(?:Current WebView package|versionName)[^\n]*', sh('dumpsys', 'webviewupdate') + '\n' + sh('dumpsys', 'package', 'com.android.webview') + '\n' + sh('dumpsys', 'package', 'com.google.android.webview'))[:3])
     s = http.server.ThreadingHTTPServer(('0.0.0.0', PORT), Server); threading.Thread(target=s.serve_forever, daemon=True).start()
     sh('settings', 'put', 'global', 'window_animation_scale', '0'); sh('settings', 'put', 'global', 'hide_error_dialogs', '1'); sh('settings', 'put', 'system', 'screen_off_timeout', '1800000')
+    if sdk < 26: sh('settings', 'put', 'secure', 'install_non_market_apps', '0')
     adb('uninstall', P); print(adb('install', DIR + '/KanalKu-1.1.apk', t=240)); ok(versi() == 31, '1.1 terpasang')
 
     # Pertama dibuka
