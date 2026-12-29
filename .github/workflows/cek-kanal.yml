@@ -6,6 +6,9 @@ on:
       cari:
         description: Nama kanal yang dicari, dipisah koma
         required: false
+      nama:
+        description: Nama @ kanal yang diperiksa, dipisah koma (tanpa jatah pencarian)
+        required: false
 
 permissions:
   contents: read
@@ -16,7 +19,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - run: python3 alat/cek_kanal.py
+      - if: inputs.nama != ''
+        run: python3 alat/cek_nama.py
+        env:
+          KUNCI_API: ${{ secrets.KUNCI_API }}
+          NAMA: ${{ inputs.nama }}
+      - if: inputs.nama == ''
+        run: python3 alat/cek_kanal.py
         env:
           KUNCI_API: ${{ secrets.KUNCI_API }}
           CARI: ${{ inputs.cari }}
