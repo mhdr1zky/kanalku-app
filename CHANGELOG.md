@@ -11,7 +11,6 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 - **Pesan dan versi baru.** Kabar dari KanalKu ada di menu orang tua, dan versi baru bisa diunduh langsung dari aplikasi.
 - **Tambah kanal tanpa menunggu jatah.** Pencarian memakai daftar 100 kanal anak dulu. Pencarian di seluruh YouTube bisa dipakai 3 kali sehari.
 - **Lebih ringan.** Pindah kanal lebih cepat, guliran halaman utama lebih ringan, dan latar otomatis diam di perangkat dengan RAM kecil.
-- Halaman kanal selalu terbuka dari atas.
 - Jumlah perangkat aktif dihitung sekali sehari, tanpa ID perangkat. Lihat [kebijakan privasi](PRIVASI.md).
 
 ## 1.0 - 2026-12-28

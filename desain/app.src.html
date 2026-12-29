@@ -447,7 +447,8 @@ function imgs(){var av=cur==='avideo',f=det&&feeds[det.id],G=$(cur+'G'),I=av?BL:
  [].forEach.call(E,function(e,i){var p=e.firstChild,g=p.querySelector('img'),on=i>=a&&i<b;if(on&&!g&&I[i])p.insertAdjacentHTML('afterbegin',img('https://i.ytimg.com/vi/'+I[i].id+'/mqdefault.jpg'));else if(!on&&g)p.removeChild(g)})}
 // Playlist unggahan tanpa Shorts.
 function wide(id){return id.indexOf('UU')===0?'UULF'+id.slice(2):id}
-function detail(x){stop();if(blocked())return;det=x;var f=feed(x.id),e=f?f.items:[];if(f&&!f.semua.length){show('kosong');return}var n=epAt;
+function detail(x){stop();if(blocked())return;det=x;var f=feed(x.id),e=f?f.items:[];if(f&&!f.semua.length){show('kosong');return}var l=call('last',x.id).split(' ')[0],n=epAt;
+ if(n==null)e.forEach(function(v,i){if(v.id===l)n=i});
  $('detailT').textContent=x.title;$('detailI').innerHTML=round(x,st.items.indexOf(x));
  $('detailG').innerHTML=tiles(e,0)+(e.length?'':'<p style="padding:30px 16px;font-size:28px;clear:both">'+(f?'Belum ada video untuk ditonton di kanal ini.':'Mengambil daftar video...')+'</p>')+UJUNG;
  show('detail',$('detailG').querySelectorAll('.e')[n==null?0:n]);$('kc').style.left=326+$('pa').offsetWidth+22+'px';imgs();near()}
@@ -549,7 +550,7 @@ function muat(n,at){var me=item,ids=me.ids;plSiap=false;plCC=!!st.cc;$('cv').inn
 function ulang(){if(!pl||cur!=='play')return;var n=0,t=0;try{t=Math.floor(to>=0?to:pl.getCurrentTime());if(item.list)n=Math.max(0,pl.getPlaylistIndex())}catch(e){}
  save();buang();vid='';ps=-1;to=-1;want=1;wantT=Date.now();errs=0;seenPlay=false;startT=Date.now();$('wait').style.display='';muat(n,t)}
 function save(){if(!seenPlay)return;try{var d=pl.getDuration(),t=pl.getCurrentTime(),v=pl.getVideoData().video_id;if(v&&d)call('mark',item.id,v+' '+(t>d-25?0:Math.floor(t)))}catch(e){}}
-function done(){if(item.ids&&pl)try{var i=pl.getPlaylistIndex();if(i>=0&&seenPlay)epAt=item.peta?null:item.off+i}catch(e){}back()}
+function done(){if(item.ids&&pl)try{var i=pl.getPlaylistIndex();if(i>=0&&seenPlay)epAt=item.peta?item.peta[i]:item.off+i}catch(e){}back()}
 function stop(){clearTimeout(ulangT);clearInterval(ticker);clearInterval(uiT);clearTimeout(hudT);clearTimeout(toT);seenPlay=false;if(pl){if(plSiap&&pl.stopVideo)try{pl.stopVideo();return}catch(e){}buang()}}
 // Pemutar tetap ada di antara kanal supaya video berikutnya cepat terbuka, dan dibuang bila bermasalah.
 function buang(){if(pl){try{pl.destroy()}catch(e){}pl=null}plSiap=false;$('cv').innerHTML=''}
