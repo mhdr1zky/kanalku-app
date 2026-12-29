@@ -112,13 +112,18 @@ public class Status {
         return (int) num("undian");
     }
 
+    /** Orang tua membuka Update: versi baru langsung ditawarkan, tidak menunggu giliran bertahap. */
+    private volatile boolean diminta;
+    public void minta() { diminta = true; }
+
     /** Versi yang ditawarkan untuk aplikasi berkode ini, atau null. */
     public synchronized JSONObject baru(int kode) {
         JSONObject t = kabar.optJSONObject("terbaru"), m = kabar.optJSONObject("minimal");
         if (pribadi || t == null || t.optInt("kode") <= kode || !APK.matcher(t.optString("apk")).matches()
             || !t.optString("sha256").matches("[0-9a-f]{64}")) return null;
         boolean tua = m != null && kode < m.optInt("kode");
-        return tua || undian() < t.optInt("persen", 100) ? t : null;
+        int persen = t.optInt("persen", 100);
+        return tua || (diminta ? persen > 0 : undian() < persen) ? t : null;
     }
 
     public synchronized boolean wajib(int kode, String hari) {

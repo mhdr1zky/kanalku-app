@@ -244,6 +244,7 @@ public class MainActivity extends Activity {
         if (cmd.equals("setPin")) return String.valueOf(core.setPin(a, b));
         if (cmd.equals("teks")) return status.teks(a, System.currentTimeMillis());
         if (cmd.equals("cek")) {
+            if ("1".equals(a)) status.minta();
             pool.execute(new Runnable() { public void run() {
                 long t = System.currentTimeMillis();
                 status.cek(t);
