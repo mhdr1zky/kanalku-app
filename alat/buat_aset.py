@@ -15,10 +15,10 @@ apung=[re.sub(r'^<g[^>]*>|</g>$','',x) for x in re.findall(r'<g class="apung".*?
 sky='<div id="bg"><div class="t0">'+''.join(svg('kedip','<g fill="%s">%s</g>'%x,'animation-delay:-%.1fs'%(i*1.7)) for i,x in enumerate(g))+svg('',statis)+svg('bumi','<g fill="#3bb605">%s</g>'%d['land'])+\
  svg('or1','<g transform="rotate(-4 640 1290)">%s</g>'%d['ROK'])+svg('or2','<g transform="rotate(35 640 1290)">%s</g>'%d['SAT'])+\
  svg('jatuh','<path d="M1180 20L1270 -20" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="1180" cy="20" r="6" fill="#fed505"/>')+''.join(svg('apung',x,'animation-delay:-%ds'%(3*i)) for i,x in enumerate(apung))+'</div><div class="t1">'+d['T1']['sky']+'</div></div>'
-# Jalur roket dan kupu-kupu diturunkan, dan bintang di belakang nama dan jam dihilangkan supaya tulisannya bersih.
+# Jalur roket dan kupu-kupu diturunkan, dan bintang di belakang jam, nama, timer, dan Orang tua dihilangkan supaya tulisannya bersih.
 def bersih(s):
     s=s.replace('translate(640 50)','translate(640 262)'); s=re.sub(r'<circle cx="640" cy="1290" r="1240"/>','',s)
-    def q(m): x,y=float(m.group(1)),float(m.group(2)); return '' if 0<y<150 and (60<x<560 or 640<x<1210) and float(m.group(3) or 0)<9 else m.group(0)
+    def q(m): x,y=float(m.group(1)),float(m.group(2)); return '' if 50<y<185 and (60<x<270 or 460<x<820 or 830<x<1215) and float(m.group(3) or 0)<9 else m.group(0)
     i=s.index('class="bumi') if 'class="bumi' in s else len(s); return re.sub(r'<(?:circle|ellipse) cx="([\d.]+)" cy="([\d.]+)" r[x]?="([\d.]+)"[^>]*/>',q,s[:i])+s[i:]
 B=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 import io
@@ -34,7 +34,7 @@ hud='<svg class="t0" width="1280" height="190">'+star(26,1270,180)+'</svg>'
 CM={('Kastari Sentra' if a=='Kastari' else a):b for a,b in d['CH']}
 hero+=d['T1']['hero']; hud+=d['T1']['hud']; hpbg+=d['T1']['starhp']; hhero+=d['T1']['hhero']
 W={'#00205e':'#a8195a','#013083':'#a8195a','#012b78':'#b5245f','#013a96':'#c93a7c','#c9dcff':'#ffd9e8','#5a86d8':'#e58bb3','#1d468f':'#c93a7c','#fb0628':'#fed505','#fa0550':'#5b1fa0','#4a5f8f':'#8a4a66','rgba(0,18,56,.75)':'rgba(70,8,38,.75)'}
-KHUSUS={'#home .sl':'color:#fff','.b.pk':'background:#fff;color:#a8195a','#home .pk':'background:#a8195a;color:#fff','#tkb':'box-shadow:0 0 0 5px #d63f7e','.b.sel':'color:#4a0626','#btns .hi svg':'stroke:#4a0626','.kt.x b:before':'border-color:#4a0626','.wk':'background:#8f1249','.b.vr':'color:#4a0626','.b.vr svg':'stroke:#4a0626','.row .b svg':'stroke:#4a0626','.u.on svg':'stroke:#4a0626','#btns .hi.kc2':'color:#4a0626','header':'background:#d63f7e'}
+KHUSUS={'#home .sl':'color:#fff','.b.pk':'background:#fff;color:#a8195a','#home .pk svg':'background:#a8195a','#home .pk.f svg':'box-shadow:0 0 0 5px #d63f7e,0 0 0 12px #fed505','#tkb':'box-shadow:0 0 0 4px #d63f7e','.b.sel':'color:#4a0626','#btns .hi svg':'stroke:#4a0626','.kt.x b:before':'border-color:#4a0626','.wk':'background:#8f1249','.b.vr':'color:#4a0626','.b.vr svg':'stroke:#4a0626','.row .b svg':'stroke:#4a0626','.u.on svg':'stroke:#4a0626','#btns .hi.kc2':'color:#4a0626','header':'background:#d63f7e'}
 def bunga(s,app):
     """Seluruh aturan disalin dengan warna tema bunga, supaya urutan prioritasnya tetap sama."""
     css=re.sub(r'/\*.*?\*/|@font-face\{[^}]*\}|@keyframes \w+\{(?:[^{}]*\{[^}]*\})*\}','',s[s.index('<style>')+7:s.index('</style>')],flags=re.S); out=''
