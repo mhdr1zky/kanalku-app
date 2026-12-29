@@ -50,6 +50,8 @@ def rapi(t): return ' '.join(t.replace('"', '').split())
 
 def label(uc):
     """Bagian video terbaru yang ditandai untuk anak, sama seperti yang dihitung aplikasi."""
+    # 30 kanal awal selalu berlabel untuk anak di aplikasi.
+    if '"%s"' % uc[2:] in open('app/src/main/java/com/layaranak/tv/Core.java', encoding='utf-8').read(): return 'Untuk anak'
     p = minta('playlistItems?part=contentDetails&maxResults=15&playlistId=UULF' + uc[2:])
     v = minta('videos?part=status&maxResults=50&id=' + ','.join(x['contentDetails']['videoId'] for x in p)) if p else []
     return 'Untuk anak' if v and sum(bool(x['status'].get('madeForKids')) for x in v) >= len(v) * .8 else 'Cek dulu isinya'
