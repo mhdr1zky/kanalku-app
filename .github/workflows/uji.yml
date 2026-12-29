@@ -45,10 +45,73 @@ jobs:
           name: KanalKu-uji
           path: app/build/outputs/apk/debug/*.apk
 
+  apk-pribadi:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'mhdr1zky/kanalku-app' && github.actor == 'mhdr1zky' && contains(github.event.head_commit.message, '[rilis-1.2]')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Pasang kunci untuk APK terbatas
+        env:
+          KUNCI_API: ${{ secrets.KUNCI_API }}
+        run: |
+          umask 077
+          printf '%s' "$KUNCI_API" | tr -d '[:space:]' > app/src/main/assets/kunci-api.txt
+          test -s app/src/main/assets/kunci-api.txt || { echo "::error::KUNCI_API kosong"; exit 1; }
+      - run: bash gradlew --no-daemon assembleDebug
+      - name: Periksa sertifikat dan akses playlist YouTube
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk KanalKu-1.2.apk
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          aapt=$(dirname "$signer")/aapt
+          "$aapt" dump badging KanalKu-1.2.apk > "$RUNNER_TEMP/badging"
+          grep -F "package: name='com.layaranak.tv' versionCode='32' versionName='1.2'" "$RUNNER_TEMP/badging"
+          export CERT
+          CERT=$("$signer" verify --print-certs KanalKu-1.2.apk | awk '/certificate SHA-1 digest:/{print toupper($NF); exit}')
+          test "${#CERT}" = 40
+          echo "SHA-1: $CERT" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error, zipfile
+          with zipfile.ZipFile('KanalKu-1.2.apk') as apk:
+              key = apk.read('assets/kunci-api.txt').decode().strip()
+          url = 'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=1&playlistId=UUV2jNjJEtO0Hr3b1Es3xPJg'
+          try:
+              req = urllib.request.Request(url, headers={'X-Goog-Api-Key':key, 'X-Android-Package':'com.layaranak.tv', 'X-Android-Cert':os.environ['CERT']})
+              with urllib.request.urlopen(req, timeout=25) as res:
+                  if not json.load(res).get('items'):
+                      raise SystemExit('Playlist uji kosong')
+          except urllib.error.HTTPError as e:
+              err = json.load(e)['error']
+              reason = (err.get('details') or err.get('errors') or [{}])[0].get('reason','')
+              raise SystemExit('YouTube HTTP %s %s' % (e.code, reason))
+          except Exception as e:
+              raise SystemExit(type(e).__name__)
+          print('Playlist YouTube berhasil dibaca')
+          PY
+      - name: Simpan hanya sebagai draf untuk pengelola repositori
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "uji-terbatas-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" KanalKu-1.2.apk --draft --target "$GITHUB_SHA" --title "KanalKu 1.2 terbatas #$GITHUB_RUN_NUMBER — jangan terbitkan" --notes "Khusus pengelola. APK debug berisi kunci API. Jangan terbitkan atau bagikan."
+      - name: Terbitkan catatan dan sumber v1.2 tanpa aset rahasia
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.2 --target "$GITHUB_SHA" --title "KanalKu 1.2" --notes "Versi fork mhdr1zky. Daftar video mendukung roda mouse serta klik-tarik tanpa memutar video. Kode Android 32. Rilis sumber saja. APK uji dengan kunci YouTube tidak dibagikan."
+      - if: always()
+        run: rm -f app/src/main/assets/kunci-api.txt KanalKu-1.2.apk
+
   # APK rilis: berisi kunci YouTube Data API dan ditandatangani dengan kunci rilis, semuanya dari Secrets.
   # Dijalankan manual dari tab Actions. Hasilnya menjadi draf di halaman Releases.
   rilis:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.repository == 'triresal/kanalku-app' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: uji
     runs-on: ubuntu-24.04
     permissions:

@@ -1066,6 +1066,27 @@ var y0=0,g0=0,yv=0,yl=0,tl=0;function batas(g,y){return Math.round(Math.max(0,Ma
 document.addEventListener('touchstart',function(e){y0=yl=e.touches[0].clientY;tl=e.timeStamp;yv=0;cls($('app'),'luncur',false);var g=$(cur+'G');g0=g?Y[g.id]||0:0},{passive:true});
 document.addEventListener('touchend',function(){cls($('app'),'sentuh',false);var g=$(cur+'G');if(g&&Math.abs(yv)>.15){cls($('app'),'luncur',true);setY(g,batas(g,(Y[g.id]||0)-yv*260/zoom))}},{passive:true});
 document.addEventListener('touchmove',function(e){var g=$(cur+'G'),y=e.touches[0].clientY,d=e.timeStamp-tl;if(!g)return;if(d>0){yv=yv*.4+(y-yl)/d*.6;yl=y;tl=e.timeStamp}cls($('app'),'sentuh',true);setY(g,batas(g,g0-(y-y0)/zoom))},{passive:true});
+// Roda dan tarik tetikus memakai posisi gulir yang sama dengan jari dan remote.
+function areaG(t){var g=$(cur+'G');return g&&g.parentNode.contains(t)?g:null}
+document.addEventListener('wheel',function(e){var g=areaG(e.target);if(!g||!e.deltaY||e.ctrlKey)return;
+ var d=e.deltaY*(e.deltaMode===1?40:e.deltaMode===2?g.parentNode.clientHeight*zoom:1);
+ cls($('app'),'luncur',false);setY(g,batas(g,(Y[g.id]||0)+d/zoom));e.preventDefault()
+},{passive:false});
+var tarik=null,klikTarik=false;
+document.addEventListener('mousedown',function(e){if(e.button!==0)return;klikTarik=false;var g=areaG(e.target);
+ if(g&&g.offsetHeight>g.parentNode.clientHeight)tarik={g:g,x:e.clientX,y:e.clientY,awal:Y[g.id]||0,geser:false};
+});
+document.addEventListener('mousemove',function(e){if(!tarik)return;var t=tarik;
+ if(t.g!==$(cur+'G')||!(e.buttons&1)){selesaiTarik();return}
+ var d=e.clientY-t.y;if(!t.geser&&Math.abs(d)<8)return;
+ if(!t.geser){t.geser=true;batal();cls($('app'),'luncur',false);cls($('app'),'sentuh',true)}
+ setY(t.g,batas(t.g,t.awal-d/zoom));e.preventDefault()
+});
+function selesaiTarik(){if(!tarik)return;if(tarik.geser){klikTarik=true;cls($('app'),'sentuh',false)}tarik=null}
+document.addEventListener('mouseup',selesaiTarik);window.addEventListener('blur',selesaiTarik);
+document.addEventListener('dragstart',function(e){if(tarik)e.preventDefault()});
+document.addEventListener('touchstart',function(){selesaiTarik();klikTarik=false},{passive:true});
+document.addEventListener('click',function(e){if(klikTarik&&e.detail){klikTarik=false;e.preventDefault();e.stopImmediatePropagation()}},true);
 // Bila TV tidak kuat, gerakan yang paling berat dimatikan sendiri.
 setTimeout(function(){var n=0,t=0;function f(x){if(!t)t=x;n++;if(x-t<2000)requestAnimationFrame(f);else if(cur==='home'&&n<48)$('app').classList.add('pelan')}requestAnimationFrame(f)},6000);
 return{key:key,tekan:tekan,lepas:lepas,unduhan:unduhan,blokiran:judulV,feed:got,more:more,icon:gotIcon,temuan:temuan,hemat:function(){if(cur!=='play')buang()},pause:function(){lepas();if(cur==='play'){save();done();buang()}else if(cur==='phone'){call('phoneOff');home()}else if(cur==='versi')pinNow='';else if(cur&&cur!=='detail'&&cur!=='cari')home();if(cur!=='play')buang()},refresh:load,qr:qr,status:function(t){if(cur==='phone')$('pst').textContent=t},start:home,mulai:mulai,cek:cekL,layanan:layanan}})();
