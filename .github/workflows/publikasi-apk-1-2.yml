@@ -1,0 +1,34 @@
+name: Publikasi APK KanalKu 1.2
+on:
+  push:
+    branches: [publish/apk-v1.2]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'mhdr1zky/kanalku-app' && github.actor == 'mhdr1zky'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Periksa SHA-256 dan lampirkan APK uji yang disetujui ke v1.2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: mhdr1zky/kanalku-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha=2c277ec870cd9a1c7e4b35713b65a1f4623a0fd4bf5bee077300a22c11f7254c
+          test "$(gh api repos/$GH_REPO/git/ref/tags/v1.2 --jq .object.sha)" = a3cc039c73a96ef0e90bc792cc92b21db56c5ad0
+          test "$(gh api repos/$GH_REPO/releases/tags/v1.2 --jq .id)" = 502490185
+          gh api -H 'Accept: application/octet-stream' repos/$GH_REPO/releases/assets/965486705 > KanalKu-1.2.apk
+          echo "$sha  KanalKu-1.2.apk" | sha256sum -c -
+          gh release upload v1.2 KanalKu-1.2.apk
+          test "$(gh api repos/$GH_REPO/releases/tags/v1.2 --jq '.assets[] | select(.name=="KanalKu-1.2.apk") | .digest')" = "sha256:$sha"
+          cat > notes.md <<'EOF'
+          Versi fork mhdr1zky untuk Android (versi 1.2, kode 32).
+
+          Daftar video di dalam playlist bisa digulir dengan roda mouse atau ditarik dengan tombol kiri tanpa memutar video secara tidak sengaja.
+
+          **Pemasangan** — Unduh `KanalKu-1.2.apk` di bagian Assets. APK ini merupakan build debug dengan kunci YouTube bawaan. Tanda tangannya berbeda dari APK uji sebelumnya. Cadangkan pengaturan sebelum menghapus versi lama karena data lokal akan ikut terhapus.
+          EOF
+          printf '\nSHA-256: `%s`\n' "$sha" >> notes.md
+          gh release edit v1.2 --notes-file notes.md
