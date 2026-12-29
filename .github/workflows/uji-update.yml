@@ -1,11 +1,9 @@
 name: Uji update di Android
 
-# Memasang 1.1 di emulator, lalu memperbaruinya dari dalam aplikasi dengan tombol remote.
+# Memasang 1.1 di emulator, lalu memperbaruinya dari dalam aplikasi dengan tombol remote. Dijalankan dari tab Actions.
 # APK-nya khusus uji: kunci sementara dan alamat server uji, jadi tidak pernah sampai ke pengguna.
 on:
   workflow_dispatch:
-  push:
-    branches: [uji-update]
 
 permissions:
   contents: read

@@ -282,6 +282,11 @@ def main():
             except Exception: pass
         time.sleep(6); ok(pid() == lama and depan() == P and sambung(60) and tunggu(lambda: layar() == 'home', 40, 'home'), 'mesin web mati: KanalKu terbuka lagi sendiri'); potret('mesin_web')
 
+    # Sakelar: dihentikan dari jauh, lalu dihidupkan lagi
+    sh('input', 'keyevent', '3'); time.sleep(2); kabar.update(status='berhenti', pesan='Contoh pesan berhenti.'); buka()
+    ok(tunggu(lambda: layar() == 'rehat' and 'Contoh pesan berhenti.' in teks('#rd'), 40, 'rehat'), 'sakelar: aplikasi berhenti dan pesannya tampil'); potret('berhenti'); kabar.update(status='aktif', pesan='')
+    tekan('ok'); ok(tunggu(lambda: layar() == 'home', 40, 'home lagi'), 'sakelar: hidup lagi lewat Coba lagi'); ok(minta.count('/hitung/download/hitung/hadir-1.1.txt') == 1 and minta.count('/hitung/download/hitung/pasang-1.1.txt') == 1, 'perangkat ini dihitung tepat sekali')
+
     # GitHub yang sebenarnya: berkas rilis proyek lain, supaya hitungan unduhan KanalKu tidak berubah
     u, sha = os.environ.get('GITHUB_URL_UJI'), os.environ.get('GITHUB_SHA_UJI')
     if u:

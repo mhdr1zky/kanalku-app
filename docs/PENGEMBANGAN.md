@@ -34,6 +34,8 @@ Tampilan ditulis di `desain/`, bukan di `app/src/main/assets`. Setelah mengubahn
 2. Catat perubahannya di `CHANGELOG.md`.
 3. Di tab **Actions → Uji dan buat APK**, pilih **Run workflow**. APK yang ditandatangani muncul sebagai draf di **Releases**.
 
+Sebelum menerbitkannya, jalankan juga **Actions → Uji update di Android**. Alur itu memasang 1.1 di beberapa emulator HP dan TV, memperbaruinya dari dalam aplikasi dengan tombol remote, dan mencoba sakelarnya. Tidak ada rilis atau hitungan yang berubah.
+
 Alur ini butuh tiga Secrets: `KUNCI_API`, `KUNCI_JKS` (kunci tanda tangan dalam base64), dan `KUNCI_SANDI` (alias, sandi penyimpanan, dan sandi kunci, dipisah spasi).
 
 ## Menghentikan aplikasi dari jauh
