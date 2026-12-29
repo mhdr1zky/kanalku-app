@@ -27,6 +27,23 @@ with P() as p:
     cur=lambda: g.evaluate("document.querySelector('.s.on').id"); fo=lambda:g.evaluate("(document.querySelector('.f')||{}).textContent")
     def ok(c,m): print('ok' if c else 'GAGAL',m)
     g.wait_for_timeout(700); ok(cur()=='buka' and g.evaluate("[].every.call(document.querySelectorAll('#buka img'),function(i){return i.naturalWidth>0})"),'layar pembuka'); shot('b_buka'); g.wait_for_timeout(3000); ok(cur()=='home' and fo()=='Riko The Series','lalu Halaman depan'); shot('b_motif'); g.wait_for_timeout(3000); ok(not g.evaluate("document.getElementById('app').classList.contains('baru')"),'animasi masuk selesai')
+    # Regresi issue #1: roda tetikus dan tarik dengan tombol kiri di tablet Android.
+    m=b.new_page(viewport={'width':1024,'height':600}); m.add_init_script(MOCK); m.route('**/*',rt)
+    m.goto('https://com.layaranak.tv/'); m.evaluate("App.start();document.querySelector('#homeG .k').click()")
+    m.wait_for_selector('#detailG .e'); m.wait_for_timeout(300)
+    pos=lambda:m.evaluate("-(new DOMMatrix(document.getElementById('detailG').style.transform)).m42")
+    layar=lambda:m.evaluate("document.querySelector('.s.on').id")
+    awal=pos(); jumlah=m.locator('#detailG .e').count(); m.mouse.move(450,350); m.mouse.wheel(0,10000); m.wait_for_timeout(350)
+    ok(pos()>awal and layar()=='detail','tetikus: roda ke bawah menggeser daftar video')
+    m.wait_for_timeout(150); ok(m.locator('#detailG .e').count()>jumlah,'tetikus: gulir memuat video lama')
+    m.mouse.wheel(0,-10000); m.wait_for_timeout(350); ok(pos()==0,'tetikus: roda ke atas berhenti di awal')
+    m.mouse.move(500,100); m.mouse.wheel(0,500); m.wait_for_timeout(350); ok(pos()==0,'tetikus: roda di judul tidak menggeser daftar')
+    p0=m.locator('#detailG .e').first.bounding_box(); x=p0['x']+p0['width']/2; y=p0['y']+p0['height']*.7
+    m.mouse.move(x,y); m.mouse.down(); m.mouse.move(x,y-90,steps=8); m.mouse.up(); m.wait_for_timeout(350)
+    ok(pos()>0 and layar()=='detail' and m.evaluate("!Object.keys(__s.tt||{}).length"),'tetikus: tarik video tanpa memutar atau memblokir')
+    m.mouse.move(450,350); m.mouse.wheel(0,-10000); m.wait_for_timeout(350)
+    m.locator('#detailG .e').first.click(); m.wait_for_timeout(400); ok(layar()=='play','tetikus: klik biasa tetap memutar')
+    m.close()
     ok(re.match(r'\d+\.\d\d$',g.inner_text('#jam')) and re.match(r'(Minggu|Senin|Selasa|Rabu|Kamis|Jumat|Sabtu), \d+ \w{3}$',g.inner_text('#tgl')),'jam dan tanggal '+g.inner_text('#jam')+' '+g.inner_text('#tgl')); ok(g.inner_text('.nm').replace('\n','')=='KanalKu','nama')
     g.evaluate("__s.ic=1;App.start()"); g.wait_for_timeout(61) ; g.evaluate("window.__d=Date.now;Date.now=function(){return __d()+70000};App.start()"); g.wait_for_timeout(400); ok(g.evaluate("document.querySelectorAll('#homeG img').length")==29,'ikon kanal, satu pakai gambar cadangan'); shot('b_home')
     k('down','down'); ok(g.evaluate("document.getElementById('homeG').style.transform") in('','translate3d(0px, 0px, 0px)','translate3d(0px, 0, 0px)'),'3 baris tampil tanpa digulir'); k('down','down'); shot('b_home2'); print(fo()); k('right','right','right','right','right'); ok(fo()=='Nat Geo Kids','kanal terakhir'); k('up','up','up','up','up'); print(fo()); 
