@@ -274,12 +274,20 @@ def main():
     except Exception as e: r = {'error': repr(e)}
     ok(r.get('ver') == '1.3', 'APK 1.3 diterima dari HP ' + json.dumps(r)); ok(izin_lalu_pasang(33, sdk), 'UPDATE 1.2 KE 1.3 TERPASANG LEWAT HP')
 
+    # Mesin web dimatikan paksa, seperti saat RAM habis: KanalKu harus terbuka lagi sendiri
+    if sdk >= 26:
+        sh('input', 'keyevent', '3'); time.sleep(2); buka(); tunggu(lambda: layar() == 'home', 20); lama = pid()
+        for m in ({'method': 'Page.crash'}, {'method': 'Page.navigate', 'params': {'url': 'chrome://crash'}}):
+            try: ws[0].send(json.dumps(dict(m, id=2)))
+            except Exception: pass
+        time.sleep(6); ok(pid() == lama and depan() == P and sambung(60) and tunggu(lambda: layar() == 'home', 40, 'home'), 'mesin web mati: KanalKu terbuka lagi sendiri'); potret('mesin_web')
+
     # GitHub yang sebenarnya: berkas rilis proyek lain, supaya hitungan unduhan KanalKu tidak berubah
     u, sha = os.environ.get('GITHUB_URL_UJI'), os.environ.get('GITHUB_SHA_UJI')
     if u:
         sh('input', 'keyevent', '3'); time.sleep(2); buka(); tunggu(lambda: layar() == 'home', 20); tawarkan(34, '1.4', u, sha); masuk_menu(); ke('[data-f=versi]'); tekan('ok'); ok(tunggu(lambda: 'Versi 1.4 sudah ada' in teks('#vbx'), 25), 'tawaran dari GitHub'); tekan('ok')
         ok(tunggu(lambda: 'Belum berhasil' in teks('#vbx'), 120, 'unduh github'), 'berkas yang bukan APK KanalKu ditolak')
-        adb('root'); time.sleep(3); f = os.path.join(DIR, 'github.bin'); print(adb('pull', '/data/data/%s/cache/update.apk' % P, f)[-160:]); b = open(f, 'rb').read() if os.path.exists(f) else subprocess.run(['adb', 'exec-out', 'run-as', P, 'cat', 'cache/update.apk'], capture_output=True).stdout
+        adb('root'); time.sleep(3); f = os.path.join(DIR, 'github.bin'); print([adb('pull', d % P, f)[-120:] for d in ('/data/data/%s/cache/update.apk', '/storage/emulated/0/Android/data/%s/cache/update.apk') if not os.path.exists(f)]); b = open(f, 'rb').read() if os.path.exists(f) else subprocess.run(['adb', 'exec-out', 'run-as', P, 'cat', 'cache/update.apk'], capture_output=True).stdout
         ok(hashlib.sha256(b).hexdigest() == sha, 'UNDUHAN DARI GITHUB UTUH DI ANDROID INI (%d byte)' % len(b)); potret('github')
 
 

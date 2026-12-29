@@ -108,6 +108,18 @@ public class MainActivity extends Activity {
                 return !u.startsWith("https://www.youtube.com/embed/")
                     && !u.startsWith("https://www.youtube-nocookie.com/embed/");
             }
+            // Mesin web dihentikan Android, biasanya karena RAM habis. Layarnya dibuka ulang, aplikasinya tidak ikut tertutup.
+            @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                if (v != web) return true;
+                boolean lagi = System.currentTimeMillis() - p.getLong("mesin", 0) < 60000L;
+                p.edit().putLong("mesin", System.currentTimeMillis()).putString("lemah", "1").putString("mulai", "0").commit();
+                root.removeAllViews();
+                web = null;
+                v.destroy();
+                stopServer();
+                if (lagi) finish(); else if (!isFinishing()) recreate();
+                return true;
+            }
         });
         // Tekan lama ditangani halaman sendiri, bukan menu bawaan WebView.
         web.setHapticFeedbackEnabled(false);
@@ -188,7 +200,7 @@ public class MainActivity extends Activity {
     }
 
     private void js(final String code) {
-        runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript(code, null); } });
+        runOnUiThread(new Runnable() { public void run() { if (web != null) web.evaluateJavascript(code, null); } });
     }
 
     private static String ip() {
@@ -395,7 +407,7 @@ public class MainActivity extends Activity {
 
         void buka(final File f) {
             store.put("tunggu", "");
-            web.postDelayed(new Runnable() { public void run() {
+            utas.postDelayed(new Runnable() { public void run() {
                 Intent i = new Intent(Intent.ACTION_VIEW) // CLEAR_TASK: layar "Aplikasi terpasang" dari update sebelumnya tidak ikut muncul lagi.
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 f.setReadable(true, false);
