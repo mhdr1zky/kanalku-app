@@ -1,0 +1,105 @@
+name: Rilis Android bertanda tangan tetap
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency: rilis-kanalku-android
+jobs:
+  rilis:
+    if: github.repository == 'mhdr1zky/kanalku-app' && github.actor == 'mhdr1zky' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[rilis-android]'))
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+      - name: Bangun APK rilis tanpa menyertakan kunci tanda tangan
+        env:
+          KUNCI_API: ${{ secrets.KUNCI_API }}
+        run: |
+          set -eu
+          umask 077
+          test ! -f keystore.properties
+          test ! -f app/src/main/assets/pribadi.txt
+          printf '%s' "$KUNCI_API" | tr -d '[:space:]' > app/src/main/assets/kunci-api.txt
+          unset KUNCI_API
+          test -s app/src/main/assets/kunci-api.txt
+          bash gradlew --no-daemon assembleRelease
+          v=$(sed -n 's/^VERSI_NAMA=//p' gradle.properties)
+          code=$(sed -n 's/^VERSI_KODE=//p' gradle.properties)
+          [[ "$v" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ && "$code" =~ ^[0-9]+$ ]]
+          echo "V=$v" >> "$GITHUB_ENV"
+          echo "CODE=$code" >> "$GITHUB_ENV"
+      - name: Pulihkan sementara, tanda tangani dan periksa sertifikat
+        env:
+          SANDI: ${{ secrets.KUNCI_SANDI }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/972637256" > "$work/backup.gpg"
+          unset GH_TOKEN
+          printf '%s' "$SANDI" | gpg --batch --pinentry-mode loopback --no-symkey-cache --passphrase-fd 0 -o "$work/key.p12" -d "$work/backup.gpg"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          tools=$(dirname "$signer")
+          apk="KanalKu-$V.apk"
+          "$tools/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$work/aligned.apk"
+          "$signer" sign --ks "$work/key.p12" --ks-type PKCS12 --ks-key-alias kanalku --ks-pass env:SANDI --key-pass env:SANDI --out "$apk" "$work/aligned.apk"
+          unset SANDI
+          "$signer" verify --print-certs "$apk" > "$work/cert"
+          cert=$(awk '/certificate SHA-1 digest:/{print toupper($NF)}' "$work/cert")
+          pin=$(awk '/certificate SHA-256 digest:/{print toupper($NF)}' "$work/cert")
+          echo "SHA-1: $cert"
+          echo "SHA-256: $pin"
+          test "$pin" = 0058A9FF39D1D04A4F368BFF8D7C2AC046165E3FE02A14EE5F3F913AF6E56A68
+          "$tools/aapt" dump badging "$apk" > "$work/app"
+          grep -F "package: name='com.layaranak.tv' versionCode='$CODE' versionName='$V'" "$work/app"
+          if grep -q application-debuggable "$work/app"; then exit 1; fi
+          echo "CERT=$cert" >> "$GITHUB_ENV"
+      - name: Verifikasi akses playlist dari APK rilis
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error, zipfile
+          with zipfile.ZipFile('KanalKu-'+os.environ['V']+'.apk') as apk:
+              key = apk.read('assets/kunci-api.txt').decode().strip()
+          for prefix in ['UU','UULF']:
+              url='https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=1&playlistId='+prefix+'V2jNjJEtO0Hr3b1Es3xPJg'
+              try:
+                  req=urllib.request.Request(url,headers={'X-Goog-Api-Key':key,'X-Android-Package':'com.layaranak.tv','X-Android-Cert':os.environ['CERT']})
+                  with urllib.request.urlopen(req,timeout=25) as res:
+                      if not json.load(res).get('items'):
+                          raise SystemExit('Playlist kosong')
+                      print('Playlist',prefix,res.status)
+              except urllib.error.HTTPError as e:
+                  raise SystemExit('YouTube HTTP %s'%e.code)
+              except Exception as e:
+                  raise SystemExit(type(e).__name__)
+          PY
+      - name: Terbitkan APK dan periksa hasil unduhan publik
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          apk="KanalKu-$V.apk"
+          sha=$(sha256sum "$apk" | cut -d' ' -f1)
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
+          cp "catatan-rilis/$V.md" catatan.md
+          printf '\nSHA-256 APK: `%s`\n' "$sha" >> catatan.md
+          gh release create "v$V" "$apk" --target "$GITHUB_SHA" --title "KanalKu $V" --notes-file catatan.md --latest
+          test "$(gh api repos/$GITHUB_REPOSITORY/releases/latest --jq '.assets[0].digest')" = "sha256:$sha"
+          curl -fsSL --retry 3 "https://github.com/$GITHUB_REPOSITORY/releases/download/v$V/$apk" -o "$RUNNER_TEMP/publik.apk"
+          echo "$sha  $RUNNER_TEMP/publik.apk" | sha256sum -c -
+      - if: always()
+        run: rm -f app/src/main/assets/kunci-api.txt
