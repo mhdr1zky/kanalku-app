@@ -1,0 +1,10 @@
+name: Periksa konfigurasi tanda tangan
+on:
+  push:
+    branches: [cek/konfigurasi-rilis]
+permissions: {}
+jobs:
+  cek:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "JKS=${{ secrets.KUNCI_JKS != '' }} SANDI=${{ secrets.KUNCI_SANDI != '' }} ALIAS=${{ secrets.ALIAS_JKS != '' }} API=${{ secrets.KUNCI_API != '' }}"
