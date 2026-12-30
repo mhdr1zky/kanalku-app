@@ -1,0 +1,40 @@
+name: Persiapan sertifikat permanen
+on:
+  push:
+    branches: [siapkan/sertifikat-kanalku]
+permissions:
+  contents: write
+concurrency: kanalku-keystore
+jobs:
+  sertifikat:
+    if: github.repository == 'mhdr1zky/kanalku-app' && github.actor == 'mhdr1zky'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Buat satu keystore dan verifikasi pemulihan cadangan terenkripsi
+        env:
+          SANDI: ${{ secrets.KUNCI_SANDI }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: mhdr1zky/kanalku-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$SANDI" =~ ^[a-zA-Z0-9]{32,}$ ]] || { echo "::error::Periksa KUNCI_SANDI. Gunakan minimal 32 karakter alfanumerik acak."; exit 1; }
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          cd "$work"
+          id=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.tag_name=="cadangan-sertifikat-android") | .id')
+          if [[ -z "$id" ]]; then
+            keytool -genkeypair -alias kanalku -storetype PKCS12 -keystore kanalku.p12 -storepass:env SANDI -keypass:env SANDI -keyalg RSA -keysize 4096 -sigalg SHA256withRSA -validity 18000 -dname "CN=KanalKu, OU=Android, O=mhdr1zky, C=ID"
+            printf '%s' "$SANDI" | gpg --batch --pinentry-mode loopback --no-symkey-cache --passphrase-fd 0 --symmetric --cipher-algo AES256 --s2k-count 65011712 kanalku.p12
+            gh release create cadangan-sertifikat-android kanalku.p12.gpg --draft --target main --title "Cadangan terenkripsi sertifikat Android — jangan terbitkan atau hapus" --notes "Cadangkan kanalku.p12.gpg secara offline dan simpan sandi terpisah. Dekripsi dengan GnuPG. Format PKCS12, alias kanalku. Diperlukan untuk setiap pembaruan."
+            rm kanalku.p12.gpg
+          fi
+          asset=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.tag_name=="cadangan-sertifikat-android" and .draft) | .assets[] | select(.name=="kanalku.p12.gpg") | .id')
+          [[ "$asset" =~ ^[0-9]+$ ]]
+          gh api -H 'Accept: application/octet-stream' "repos/$GH_REPO/releases/assets/$asset" > backup.gpg
+          printf '%s' "$SANDI" | gpg --batch --pinentry-mode loopback --no-symkey-cache --passphrase-fd 0 -o restored.p12 -d backup.gpg
+          if test -f kanalku.p12; then cmp kanalku.p12 restored.p12; fi
+          keytool -exportcert -keystore restored.p12 -alias kanalku -storepass:env SANDI -file cert.der
+          openssl x509 -inform DER -in cert.der -noout -fingerprint -sha1
+          openssl x509 -inform DER -in cert.der -noout -fingerprint -sha256
