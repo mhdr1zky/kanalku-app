@@ -1,0 +1,67 @@
+name: Rilis Android bertanda tangan tetap
+on:
+  workflow_dispatch:
+  push:
+    branches: [cek/tanda-tangan]
+permissions:
+  contents: read
+concurrency: rilis-kanalku-android
+jobs:
+  rilis:
+    if: github.repository == 'mhdr1zky/kanalku-app' && github.actor == 'mhdr1zky'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-read-only: true
+      - name: Bangun APK rilis tanpa menyertakan kunci tanda tangan
+        env:
+          KUNCI_API: dummy
+        run: |
+          set -eu
+          umask 077
+          test ! -f keystore.properties
+          test ! -f app/src/main/assets/pribadi.txt
+          printf '%s' "$KUNCI_API" | tr -d '[:space:]' > app/src/main/assets/kunci-api.txt
+          unset KUNCI_API
+          test -s app/src/main/assets/kunci-api.txt
+          bash gradlew --no-daemon assembleRelease
+          v=$(sed -n 's/^VERSI_NAMA=//p' gradle.properties)
+          code=$(sed -n 's/^VERSI_KODE=//p' gradle.properties)
+          [[ "$v" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ && "$code" =~ ^[0-9]+$ ]]
+          echo "V=$v" >> "$GITHUB_ENV"
+          echo "CODE=$code" >> "$GITHUB_ENV"
+      - name: Pulihkan sementara, tanda tangani dan periksa sertifikat
+        env:
+          SANDI: dummy-for-testing-only
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          keytool -genkeypair -alias kanalku -storetype PKCS12 -keystore "$work/key.p12" -storepass:env SANDI -keypass:env SANDI -keyalg RSA -keysize 4096 -sigalg SHA256withRSA -validity 18000 -dname "CN=Test"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          tools=$(dirname "$signer")
+          apk="KanalKu-$V.apk"
+          "$tools/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$work/aligned.apk"
+          "$signer" sign --ks "$work/key.p12" --ks-type PKCS12 --ks-key-alias kanalku --ks-pass env:SANDI --key-pass env:SANDI --out "$apk" "$work/aligned.apk"
+          unset SANDI
+          "$signer" verify --print-certs "$apk" > "$work/cert"
+          cert=$(awk '/certificate SHA-1 digest:/{print toupper($NF)}' "$work/cert")
+          pin=$(awk '/certificate SHA-256 digest:/{print toupper($NF)}' "$work/cert")
+          echo "SHA-1: $cert"
+          echo "SHA-256: $pin"
+          test "${#pin}" = 64
+          "$tools/aapt" dump badging "$apk" > "$work/app"
+          grep -F "package: name='com.layaranak.tv' versionCode='$CODE' versionName='$V'" "$work/app"
+          if grep -q application-debuggable "$work/app"; then exit 1; fi
+          echo "CERT=$cert" >> "$GITHUB_ENV"
