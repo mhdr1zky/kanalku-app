@@ -269,6 +269,18 @@ public class MainActivity extends Activity {
             }});
             return "";
         }
+        if (cmd.equals("gabung")) {
+            final String ticket = a;
+            JSONObject source = new JSONObject(b);
+            final String id = source.getString("id"), next = source.optString("next");
+            pool.execute(new Runnable() { public void run() {
+                long now = System.currentTimeMillis();
+                String r = next.isEmpty() ? feed.cached(id, now) : feed.more(next);
+                if (r == null) r = feed.load(id, now);
+                js("App.gabung(" + JSONObject.quote(ticket) + "," + JSONObject.quote(r) + ")");
+            }});
+            return "true";
+        }
         if (cmd.equals("more")) {
             final String id = a, next = b;
             pool.execute(new Runnable() { public void run() {
