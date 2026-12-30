@@ -63,7 +63,11 @@ public class Feed {
     protected String api(String q) throws IOException {
         if (kunci.isEmpty()) throw new IOException("APK ini dibuat tanpa kunci API");
         HttpURLConnection c = (HttpURLConnection) new URL("https://www.googleapis.com/youtube/v3/" + q + "&key=" + URLEncoder.encode(kunci, "UTF-8")).openConnection();
-        catatUnit();
+        synchronized (this) {
+            jatah(q.startsWith("playlistItems?part=snippet") || q.startsWith("videos?part=snippet,status,player") ||
+                    q.startsWith("videos?part=status,contentDetails") ? NONTON : ORTU);
+            catatUnit();
+        }
         c.setConnectTimeout(8000);
         c.setReadTimeout(10000);
         c.setRequestProperty("User-Agent", paket);
@@ -125,7 +129,7 @@ public class Feed {
 
     private String lama(String id, long now) {
         String v = simpanan("daftar6:" + id, now, 30 * HARI);
-        return v == null ? KOSONG : v;
+        return v == null ? "{\"items\":[],\"next\":\"\",\"gagal\":true}" : v;
     }
 
     private static String penanda(String id, String t) { return "api:" + id + ":" + t; }

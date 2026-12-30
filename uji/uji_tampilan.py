@@ -27,6 +27,33 @@ with P() as p:
     cur=lambda: g.evaluate("document.querySelector('.s.on').id"); fo=lambda:g.evaluate("(document.querySelector('.f')||{}).textContent")
     def ok(c,m): print('ok' if c else 'GAGAL',m)
     g.wait_for_timeout(700); ok(cur()=='buka' and g.evaluate("[].every.call(document.querySelectorAll('#buka img'),function(i){return i.naturalWidth>0})"),'layar pembuka'); shot('b_buka'); g.wait_for_timeout(3000); ok(cur()=='home' and fo()=='Riko The Series','lalu Halaman depan'); shot('b_motif'); g.wait_for_timeout(3000); ok(not g.evaluate("document.getElementById('app').classList.contains('baru')"),'animasi masuk selesai')
+    # 100 halaman sintetis, tanpa jaringan YouTube.
+    z=b.new_page(viewport={'width':1280,'height':720}); z.add_init_script(MOCK); z.route('**/*',rt)
+    z.on('pageerror',lambda e:err.append(str(e)))
+    z.goto('https://com.layaranak.tv/')
+    z.evaluate("""() => {
+      __s.items=__s.items.slice(0,2);window.pages=0;
+      var base=Layar.call;
+      Layar.call=function(k,c,a,b){
+        if(c!=='gabung')return base(k,c,a,b);
+        var s=JSON.parse(b),n=+s.next||0,j=s.id===__s.items[0].id?0:1;
+        var items=Array.from({length:50},function(_,i){return {id:'v'+j+'-'+n+'-'+i,title:'Video '+j+' '+n+' '+i}});
+        if(n===0)items.push(items[0]);
+        pages++;setTimeout(function(){App.gabung(a,JSON.stringify({items:items,next:n<49?String(n+1):''}))},5);return ''
+      };App.start()
+    }""")
+    z.click('[data-f=gabung]'); z.wait_for_selector('#detailG .e')
+    assert z.locator('#detailG .e').nth(1).inner_text().startswith('Video 1')
+    for n in range(1,50):
+        z.mouse.move(550,410); z.mouse.wheel(0,100000)
+        z.wait_for_function('n=>pages>=n',arg=2*n+2,timeout=4000)
+        z.wait_for_timeout(40)
+    z.mouse.wheel(0,100000); z.wait_for_selector('#detailG [data-i="4999"]')
+    assert z.locator('#detailG .e').count()<=48 and z.evaluate('pages')==100
+    z.click('#mixPlay'); z.wait_for_selector('#play.on')
+    z.wait_for_timeout(500); z.evaluate('__o.events.onStateChange({data:0})')
+    z.wait_for_timeout(200); assert z.is_visible('#play') and z.evaluate('__p.log.length>=2')
+    z.close(); ok(True,'Semua Video: 5000 video, gulir, antrean dan batas 48 kartu')
     # Regresi issue #1: roda tetikus dan tarik dengan tombol kiri di tablet Android.
     m=b.new_page(viewport={'width':1024,'height':600}); m.add_init_script(MOCK); m.route('**/*',rt)
     m.goto('https://com.layaranak.tv/'); m.evaluate("App.start();document.querySelector('#homeG .k').click()")

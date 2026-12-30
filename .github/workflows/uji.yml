@@ -46,7 +46,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
 
   apk-pribadi:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'mhdr1zky/kanalku-app' && github.actor == 'mhdr1zky' && contains(github.event.head_commit.message, '[rilis-1.2]')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/fitur/semua-video' && github.repository == 'mhdr1zky/kanalku-app' && github.actor == 'mhdr1zky' && contains(github.event.head_commit.message, '[uji-1.3]')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -68,18 +68,18 @@ jobs:
       - run: bash gradlew --no-daemon assembleDebug
       - name: Periksa sertifikat dan akses playlist YouTube
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk KanalKu-1.2.apk
+          cp app/build/outputs/apk/debug/app-debug.apk KanalKu-1.3.apk
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           aapt=$(dirname "$signer")/aapt
-          "$aapt" dump badging KanalKu-1.2.apk > "$RUNNER_TEMP/badging"
-          grep -F "package: name='com.layaranak.tv' versionCode='32' versionName='1.2'" "$RUNNER_TEMP/badging"
+          "$aapt" dump badging KanalKu-1.3.apk > "$RUNNER_TEMP/badging"
+          grep -F "package: name='com.layaranak.tv' versionCode='33' versionName='1.3'" "$RUNNER_TEMP/badging"
           export CERT
-          CERT=$("$signer" verify --print-certs KanalKu-1.2.apk | awk '/certificate SHA-1 digest:/{print toupper($NF); exit}')
+          CERT=$("$signer" verify --print-certs KanalKu-1.3.apk | awk '/certificate SHA-1 digest:/{print toupper($NF); exit}')
           test "${#CERT}" = 40
           echo "SHA-1: $CERT" | tee -a "$GITHUB_STEP_SUMMARY"
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error, zipfile
-          with zipfile.ZipFile('KanalKu-1.2.apk') as apk:
+          with zipfile.ZipFile('KanalKu-1.3.apk') as apk:
               key = apk.read('assets/kunci-api.txt').decode().strip()
           url = 'https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=1&playlistId=UUV2jNjJEtO0Hr3b1Es3xPJg'
           try:
@@ -99,14 +99,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "uji-terbatas-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" KanalKu-1.2.apk --draft --target "$GITHUB_SHA" --title "KanalKu 1.2 terbatas #$GITHUB_RUN_NUMBER — jangan terbitkan" --notes "Khusus pengelola. APK debug berisi kunci API. Jangan terbitkan atau bagikan."
-      - name: Terbitkan catatan dan sumber v1.2 tanpa aset rahasia
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create v1.2 --target "$GITHUB_SHA" --title "KanalKu 1.2" --notes "Versi fork mhdr1zky. Daftar video mendukung roda mouse serta klik-tarik tanpa memutar video. Kode Android 32. Rilis sumber saja. APK uji dengan kunci YouTube tidak dibagikan."
+          gh release create "uji-terbatas-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" KanalKu-1.3.apk --draft --target "$GITHUB_SHA" --title "KanalKu 1.3 terbatas #$GITHUB_RUN_NUMBER — jangan terbitkan" --notes "Khusus pengelola. APK debug berisi kunci API. Jangan terbitkan atau bagikan."
       - if: always()
-        run: rm -f app/src/main/assets/kunci-api.txt KanalKu-1.2.apk
+        run: rm -f app/src/main/assets/kunci-api.txt KanalKu-1.3.apk
 
   # APK rilis: berisi kunci YouTube Data API dan ditandatangani dengan kunci rilis, semuanya dari Secrets.
   # Dijalankan manual dari tab Actions. Hasilnya menjadi draf di halaman Releases.
