@@ -53,6 +53,9 @@ with P() as p:
     z.click('#mixPlay'); z.wait_for_selector('#play.on')
     z.wait_for_timeout(500); z.evaluate('__o.events.onStateChange({data:0})')
     z.wait_for_timeout(200); assert z.is_visible('#play') and z.evaluate('__p.log.length>=2')
+    z.evaluate("App.pause()"); z.wait_for_selector('#detail.on')
+    z.click('#pa'); z.wait_for_selector('#play.on'); z.wait_for_timeout(500)
+    assert z.evaluate("__p.log.some(x=>String(x).startsWith('list 1 '))")
     z.close(); ok(True,'Semua Video: 5000 video, gulir, antrean dan batas 48 kartu')
     # Regresi issue #1: roda tetikus dan tarik dengan tombol kiri di tablet Android.
     m=b.new_page(viewport={'width':1024,'height':600}); m.add_init_script(MOCK); m.route('**/*',rt)
@@ -74,7 +77,7 @@ with P() as p:
     ok(re.match(r'\d+\.\d\d$',g.inner_text('#jam')) and re.match(r'(Minggu|Senin|Selasa|Rabu|Kamis|Jumat|Sabtu), \d+ \w{3}$',g.inner_text('#tgl')),'jam dan tanggal '+g.inner_text('#jam')+' '+g.inner_text('#tgl')); ok(g.inner_text('.nm').replace('\n','')=='KanalKu','nama')
     g.evaluate("__s.ic=1;App.start()"); g.wait_for_timeout(61) ; g.evaluate("window.__d=Date.now;Date.now=function(){return __d()+70000};App.start()"); g.wait_for_timeout(400); ok(g.evaluate("document.querySelectorAll('#homeG img').length")==29,'ikon kanal, satu pakai gambar cadangan'); shot('b_home')
     k('down','down'); ok(g.evaluate("document.getElementById('homeG').style.transform") in('','translate3d(0px, 0px, 0px)','translate3d(0px, 0, 0px)'),'3 baris tampil tanpa digulir'); k('down','down'); shot('b_home2'); print(fo()); k('right','right','right','right','right'); ok(fo()=='Nat Geo Kids','kanal terakhir'); k('up','up','up','up','up'); print(fo()); 
-    k('left','left','left','left','left'); k('down') if fo()=='Orang tua' else None; asal=fo(); print(asal)
+    k('left','left','left','left','left'); k('down') if fo()=='Orang tua' or 'Semua Video' in fo() else None; asal=fo(); print(asal)
     k('ok'); ok(cur()=='detail','isi kanal'); g.wait_for_timeout(500); ok(fo().startswith('Contoh judul'),'daftar tampil'); k('back','left','ok'); g.wait_for_timeout(300); shot('b_detail'); print(fo()); k('down','down'); shot('b_detail2'); k('up','up','up'); print(fo()); k('ok'); g.wait_for_timeout(400); ok(cur()=='play' and re.match(r'list (\d+) 0 0',g.evaluate('__p.log')[0]) and int(g.evaluate('__p.log')[0].split()[1])>12,'putar acak'); shot('b_main'); k('right'); ok(50 in g.evaluate('__p.log'),'maju 10 detik'); g.wait_for_timeout(1000); g.evaluate("App.key('right');App.key('right');App.key('right')"); g.wait_for_timeout(250); ok(70 in g.evaluate('__p.log') and 60 not in g.evaluate('__p.log'),'tiga tekanan jadi satu lompatan')
     g.wait_for_timeout(3300); buka=lambda: g.evaluate("document.getElementById('play').classList.contains('buka')"); ok(not buka(),'kontrol menutup sendiri')
     g.evaluate("__p.pauseVideo=function(){setTimeout(function(){__p.log.push('jeda');__o.events.onStateChange({data:2})},600)};App.key('ok')"); ok(buka() and g.evaluate("document.getElementById('pp').getAttribute('d')").startswith('M8'),'tombol berubah seketika'); g.wait_for_timeout(800)

@@ -18,7 +18,6 @@ import org.json.JSONObject;
     Data dari YouTube disimpan paling lama 30 hari sesuai kebijakannya. */
 public class Feed {
     private static final long HARI = 86400000L;
-    private static final String KOSONG = "{\"items\":[],\"next\":\"\"}";
     private final Core.Store s;
     private final String kunci, paket, sidik;
 

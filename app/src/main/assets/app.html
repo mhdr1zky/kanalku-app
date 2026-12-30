@@ -883,7 +883,10 @@ function mixRequest(){
   }
   m.busy=false;m.empty=old===f.items.length?(m.empty||0)+1:0;
   if(m.empty>=2&&m.sources.length)m.paused=true;
-  if(cur==='detail')mixDraw();
+  if(cur==='detail'){
+   mixDraw();
+   if(!old&&f.items.length&&foc===$('mixPlay'))focus($('detailG').querySelector('.e'))
+  }else if(cur==='cari')hasil();
   if(cur==='play'&&m.waiting)mixStep(1);
   return
  }
@@ -947,10 +950,10 @@ function mixStep(d){
   if(m.busy||(!m.paused&&m.sources.length)){m.waiting=true;mixLoad();return}
   if(cur==='play')detail(det);return
  }
- m.waiting=false;m.pos=pos;epAt=m.order[pos];
+ m.waiting=false;m.manual=false;m.pos=pos;epAt=m.order[pos];
  var v=feeds[combined.id].items[epAt];
  if(!tampak(v)||!st.items.some(function(s){return s.id===v.kanal})){home();return}
- var elapsed=acc;play(combined,[v],0,'detail');acc=elapsed;
+ var elapsed=cur==='play'?acc:0;play(combined,[v],0,'detail');acc=elapsed;
  if(m.order.length-pos<=5)mixLoad()
 }
 
@@ -996,7 +999,7 @@ function hasil(tambah){var f=feeds[det.id],E=f?f.items:[],q=polos(cQ).trim(),K=q
  if(!tambah){cH=[];cN=0}$('cq').textContent=cQ.length>17?cQ.slice(-17):cQ;
  if(K.length)for(var i=tambah||0;i<E.length;i++){var t=E[i].p||(E[i].p=' '+polos(E[i].title));if(K.every(function(k){return t.indexOf(k)>=0}))cH.push(i)}
  for(n=cN;n<cH.length&&n<60;n++){var v=E[cH[n]];h+='<div class="h" data-f="hs" data-i="'+cH[n]+'"><div class="pic" style="background:'+CC[n%CC.length]+'">'+img('https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg')+'</div><span>'+esc(v.title)+'</span></div>'}cN=n>cN?n:cN;
- var info=!f?'Mengambil daftar video...':!K.length?'Mencari di '+E.length+' video terbaru':cH.length?(cH.length>60?'60 dari ':'')+cH.length+' video ditemukan':'';$('cn').textContent=info;
+ var info=!f?'Mengambil daftar video...':!K.length?'Mencari di '+E.length+(det===combined?' video yang dimuat':' video terbaru'):cH.length?(cH.length>60?'60 dari ':'')+cH.length+' video ditemukan':'';$('cn').textContent=info;
  var P=!K.length?'Ketik judul video yang dicari.':cH.length||!f?'':'Tidak ada video dengan kata itu.'+(lanjut(f)?' Coba kata lain, atau gulir dulu daftar kanalnya untuk memuat video lama.':' Coba kata lain.');
  if(!tambah||!mulai){var on=foc&&G.contains(foc);G.innerHTML=(P?'<p>'+P+'</p>':h)+'<div style="clear:both"></div>';if(!tambah)setY(G,0);if(on)focus($('papan').firstChild)}else if(h)G.lastChild.insertAdjacentHTML('beforebegin',h)}
 function huruf(a){if(a==='<')cQ=cQ.slice(0,-1);else if(cQ.length<40&&(a!==' '||(cQ&&cQ.slice(-1)!==' ')))cQ+=a.toLowerCase();hasil()}
@@ -1076,7 +1079,7 @@ function muat(n,at){var me=item,ids=me.ids;plSiap=false;plCC=!!st.cc;$('cv').inn
   if(!ids&&me.list){v.listType='playlist';v.list=wide(me.id);if(n)v.index=n+1;if(at)v.start=at}
   if(!me.list&&at)v.start=at;
   // Mode privasi YouTube: tontonan anak tidak dipakai untuk rekomendasi atau iklan yang dipersonalisasi.
-  var o={host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:v,events:{onReady:function(e){plSiap=true;if(cur!=='play'||item!==me){if(cur!=='play')return;ids=item.ids}bunyi();if(ids)e.target.loadPlaylist(ids,n,at);else e.target.playVideo()},onAutoplayBlocked:function(){if(cur==='play'&&det===combined){$('wait').style.display='none';hud(0)}},onStateChange:state,onError:fail,onApiChange:function(){if(st.cc)caption()}}};
+  var o={host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:v,events:{onReady:function(e){plSiap=true;if(cur!=='play'||item!==me){if(cur!=='play')return;ids=item.ids}bunyi();if(ids)e.target.loadPlaylist(ids,n,at);else e.target.playVideo()},onAutoplayBlocked:function(){if(cur==='play'&&det===combined){mix.manual=true;$('wait').style.display='none';hud(0)}},onStateChange:state,onError:fail,onApiChange:function(){if(st.cc)caption()}}};
   if(st.cc){v.cc_load_policy=1;v.cc_lang_pref='id'}
   if(!me.list)o.videoId=me.id;pl=new YT.Player('yt',o);size()}
 // YouTube baru menuruti pilihan subtitle saat pemutar dimuat, jadi pemutarnya dibuat ulang di menit yang sama.
@@ -1088,13 +1091,13 @@ function stop(){clearTimeout(ulangT);clearInterval(ticker);clearInterval(uiT);cl
 // Pemutar tetap ada di antara kanal supaya video berikutnya cepat terbuka, dan dibuang bila bermasalah.
 function buang(){if(pl){try{pl.destroy()}catch(e){}pl=null}plSiap=false;$('cv').innerHTML=''}
 function oops(t,d){stop();buang();$('ot').textContent=t;$('od').textContent=d;show('oops')}
-function state(e){if(cur!=='play')return;ps=e.data;if(ps===1||ps===3)cls($('play'),'tunggu',false);if(e.data===1){if(det===combined)mix.bad=0;$('wait').style.display='none';errs=0;seenPlay=true;try{var nv=pl.getVideoData().video_id;if(nv!==vid){vid=nv;bunyi();laju();captions();size()}}catch(x){}if(want===1)want=0;if(want!==2&&open())hud(2500)}
+function state(e){if(cur!=='play')return;ps=e.data;if(ps===1||ps===3)cls($('play'),'tunggu',false);if(e.data===1){if(det===combined){mix.bad=0;mix.manual=false}$('wait').style.display='none';errs=0;seenPlay=true;try{var nv=pl.getVideoData().video_id;if(nv!==vid){vid=nv;bunyi();laju();captions();size()}}catch(x){}if(want===1)want=0;if(want!==2&&open())hud(2500)}
  if(e.data===2){if(want===2)want=0;if(want!==1)hud(0)}
  if(e.data===0){if(det===combined){if(seenPlay&&!mix.waiting){seenPlay=false;mixStep(1)}return}if(!item.list){save();done()}else setTimeout(function(){try{if(pl&&pl.getPlayerState()===0)done()}catch(x){}},3000)}}
 function fail(){if(cur!=='play')return;if(det===combined){if(++mix.bad<6)mixStep(1);else detail(det);return}if(item.list&&++errs<6){try{pl.nextVideo()}catch(e){}return}
  oops('Video ini tidak bisa diputar','Mungkin sudah dihapus atau hanya bisa ditonton di YouTube.')}
 function tick(){if(cur!=='play')return;var s=-1;try{s=pl.getPlayerState()}catch(e){}
- if(det===combined&&mix.waiting)return;if(!seenPlay&&Date.now()-startT>25000){oops('Video belum bisa diputar','Periksa internet TV, lalu coba lagi.');return}
+ if(det===combined&&(mix.waiting||mix.manual))return;if(!seenPlay&&Date.now()-startT>25000){oops('Video belum bisa diputar','Periksa internet TV, lalu coba lagi.');return}
  if(s===1&&++acc>=5){acc=0;save();if(+call('tick',5)===0){blocked();return}}
 }
 function open(){return $('play').classList.contains('buka')}
