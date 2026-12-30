@@ -61,7 +61,7 @@ public class MainActivity extends Activity {
             public void put(String k, String v) { p.edit().putString(k, v).apply(); }
         };
         feed = new Feed(store, kunciApi(), getPackageName(), sidik());
-        status = new Status(store, pribadi());
+        status = new Status(store, pribadi(), namaVersi());
         String db = "";
         try { db = new String(asset("kanal.json"), "UTF-8"); } catch (IOException e) { /* hanya nama @ dan pencarian luas */ }
         kanal = new Kanal(store, db);
@@ -146,7 +146,14 @@ public class MainActivity extends Activity {
                 Updates up = new Updates();
                 File f = up.berkas();
                 if (u.ambil(b.getString("apk"), b.getString("sha256"), f, new Unduh.Lapor() { public void maju(int p) { js("App.unduhan(" + p + ")"); } })
-                    && !up.check(f).has("error")) { hasil = 101; up.install(f); }
+                    && unduh == u) {
+                    PackageInfo apk = getPackageManager().getPackageArchiveInfo(f.getPath(), 0);
+                    if (apk == null || apk.versionCode <= kode() || !b.getString("nama").equals(apk.versionName)
+                            || up.check(f).has("error")) {
+                        hasil = -4;
+                        f.delete();
+                    } else if (unduh == u) { hasil = 101; up.install(f); }
+                }
             } catch (Exception e) { /* tampil sebagai gagal */ }
             if (unduh == u) { unduh = null; js("App.unduhan(" + hasil + ")"); }
         }}).start();
@@ -338,7 +345,7 @@ public class MainActivity extends Activity {
             PackageInfo me = m.getPackageInfo(getPackageName(), SIG), p = m.getPackageArchiveInfo(f.getPath(), SIG);
             String no = null;
             if (p == null || !getPackageName().equals(p.packageName)) no = "File ini bukan APK KanalKu.";
-            else if (p.signatures != null && p.signatures.length > 0 && !java.util.Arrays.equals(p.signatures, me.signatures)) no = "APK ini bukan buatan yang sama, jadi ditolak.";
+            else if (p.signatures == null || p.signatures.length == 0 || !java.util.Arrays.equals(p.signatures, me.signatures)) no = "APK ini bukan buatan yang sama, jadi ditolak.";
             else if (p.versionCode < me.versionCode) no = "Versi " + p.versionName + " lebih lama dari yang ada di TV.";
             js("App.status(" + JSONObject.quote(no == null ? "Versi " + p.versionName + " diterima. Membuka pemasang..." : no) + ")");
             return no == null ? new JSONObject().put("ver", p.versionName) : new JSONObject().put("error", no);

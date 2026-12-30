@@ -20,10 +20,63 @@ public class Status {
     static final String[] SUMBER = {
         "https://raw.githubusercontent.com/triresal/kanalku-status/main/kabar.json",
         "https://api.github.com/repos/triresal/kanalku-status/contents/kabar.json"};
-    static final Pattern APK = Pattern.compile("https://github\\.com/triresal/kanalku-app/releases/download/v[\\w.]{1,12}/KanalKu-[\\w.]{1,12}\\.apk");
+    static final Pattern APK = Pattern.compile("https://github\\.com/(?:triresal|mhdr1zky)/kanalku-app/releases/download/v[\\w.]{1,12}/KanalKu-[\\w.]{1,12}\\.apk");
     /** Berkas yang tidak terbaca padahal internet jalan masih ditoleransi selama ini. */
     static final long TOLERANSI = 24 * 3600000L;
     static final long NANTI = 3 * 86400000L;
+
+    // Kanal rilis fork terpisah dari kabar dan status layanan pembuat.
+    static final String LATEST = "https://api.github.com/repos/mhdr1zky/kanalku-app/releases/latest";
+    private final String terpasang;
+    private JSONObject rilis;
+    private boolean gagalRilis;
+    private long cobaRilis;
+    private volatile boolean paksa;
+
+    // Urutan numerik tag stabil vX.Y atau vX.Y.Z, bukan versionCode Android.
+    static int urutan(String nama) {
+        if (nama == null || !nama.matches("[0-9]{1,3}\\.[0-9]{1,3}(\\.[0-9]{1,3})?")) return -1;
+        String[] angka = nama.split("\\.");
+        return Integer.parseInt(angka[0]) * 1000000 + Integer.parseInt(angka[1]) * 1000
+            + (angka.length == 3 ? Integer.parseInt(angka[2]) : 0);
+    }
+
+    static JSONObject bacaRilis(String teks) throws JSONException {
+        JSONObject o = new JSONObject(teks);
+        String tag = o.getString("tag_name");
+        if (o.optBoolean("draft", true) || o.optBoolean("prerelease", true) || !tag.startsWith("v")) return null;
+        String nama = tag.substring(1);
+        int urut = urutan(nama);
+        if (urut < 0) return null;
+        String file = "KanalKu-" + nama + ".apk";
+        String url = "https://github.com/mhdr1zky/kanalku-app/releases/download/" + tag + "/" + file;
+        JSONArray aset = o.getJSONArray("assets");
+        for (int i = 0; i < aset.length(); i++) {
+            JSONObject a = aset.getJSONObject(i);
+            String digest = a.optString("digest");
+            if (file.equals(a.optString("name")) && url.equals(a.optString("browser_download_url"))
+                    && "uploaded".equals(a.optString("state")) && digest.matches("sha256:[0-9a-f]{64}")) {
+                return new JSONObject().put("nama", nama).put("kode", urut).put("apk", url)
+                    .put("sha256", digest.substring(7)).put("isi", new JSONArray().put("Rilis GitHub mhdr1zky/kanalku-app"));
+            }
+        }
+        return null;
+    }
+
+    private void cekRilis(long now) {
+        if (terpasang == null || pribadi) return;
+        synchronized (this) {
+            if (!paksa && cobaRilis > 0 && now >= cobaRilis && now - cobaRilis < (gagalRilis ? 900000L : 21600000L)) return;
+            paksa = false;
+            cobaRilis = now;
+        }
+        JSONObject hasil = null;
+        try { hasil = bacaRilis(ambil(LATEST)); } catch (IOException | JSONException e) { /* coba lagi nanti */ }
+        synchronized (this) {
+            gagalRilis = hasil == null;
+            rilis = hasil;
+        }
+    }
 
     private final Core.Store s;
     private volatile boolean gagal;
@@ -34,6 +87,10 @@ public class Status {
 
     public Status(Core.Store s) { this(s, false); }
     public Status(Core.Store s, boolean pribadi) {
+        this(s, pribadi, null);
+    }
+    public Status(Core.Store s, boolean pribadi, String terpasang) {
+        this.terpasang = terpasang;
         this.s = s; this.pribadi = pribadi;
         kabar = urai(s.get("kbIsi"));
         if (kabar == null) kabar = new JSONObject();
@@ -94,6 +151,7 @@ public class Status {
         for (int i = 0; i < SUMBER.length && o == null; i++)
             try { t = ambil(SUMBER[i]); o = urai(t); } catch (IOException e) { /* coba jalur berikutnya */ }
         boolean net = o != null || internet();
+        cekRilis(now);
         synchronized (this) {
             gagal = o == null;
             if (o != null) simpan(t, o, now);
@@ -114,10 +172,14 @@ public class Status {
 
     /** Orang tua membuka Update: versi baru langsung ditawarkan, tidak menunggu giliran bertahap. */
     private volatile boolean diminta;
-    public void minta() { diminta = true; }
+    public void minta() { diminta = true; paksa = true; }
 
     /** Versi yang ditawarkan untuk aplikasi berkode ini, atau null. */
     public synchronized JSONObject baru(int kode) {
+        if (terpasang != null) {
+            int lokal = urutan(terpasang);
+            return !pribadi && rilis != null && lokal >= 0 && rilis.optInt("kode") > lokal ? rilis : null;
+        }
         JSONObject t = kabar.optJSONObject("terbaru"), m = kabar.optJSONObject("minimal");
         if (pribadi || t == null || t.optInt("kode") <= kode || !APK.matcher(t.optString("apk")).matches()
             || !t.optString("sha256").matches("[0-9a-f]{64}")) return null;
@@ -127,6 +189,7 @@ public class Status {
     }
 
     public synchronized boolean wajib(int kode, String hari) {
+        if (terpasang != null) return false;
         JSONObject m = kabar.optJSONObject("minimal");
         return m != null && kode < m.optInt("kode") && hari.compareTo(m.optString("mulai")) >= 0 && !pemilik() && baru(kode) != null;
     }
@@ -143,9 +206,16 @@ public class Status {
 
     public synchronized JSONArray pesanan(String hari) throws JSONException {
         JSONArray a = kabar.optJSONArray("kabar"), r = new JSONArray();
+        if (terpasang != null) {
+            String id = "versi-" + terpasang.replace('.', '-');
+            r.put(new JSONObject().put("id", id).put("judul", "KanalKu " + terpasang + " terpasang")
+                .put("isi", "Buka Semua Video untuk menonton lintas kanal. Periksa rilis GitHub di menu Update.")
+                .put("tgl", "").put("penting", false).put("baru", !dibaca(id)));
+        }
         for (int i = 0; a != null && i < a.length() && r.length() < 8; i++) {
             JSONObject x = a.optJSONObject(i);
             if (x == null || !x.optString("id").matches("[\\w-]{1,24}") || x.optString("judul").trim().isEmpty()) continue;
+            if (terpasang != null && x.optString("judul").startsWith("Selamat datang di KanalKu ")) continue;
             if (!x.optString("sampai").isEmpty() && hari.compareTo(x.optString("sampai")) > 0) continue;
             r.put(new JSONObject().put("id", x.getString("id")).put("judul", potong(x.getString("judul"), 40)).put("isi", potong(x.optString("isi"), 160))
                 .put("tgl", potong(x.optString("tgl"), 10)).put("penting", "penting".equals(x.optString("jenis"))).put("baru", !dibaca(x.getString("id"))));
@@ -173,10 +243,11 @@ public class Status {
 
     public synchronized JSONObject isi(long now, int kode, String hari) throws JSONException {
         JSONObject o = new JSONObject().put("stop", berhenti(now)).put("pesan", pesan())
-            .put("gagal", gagal).put("isi", kabar.optString("status")).put("kapan", num("kbKapan"))
+            .put("gagal", gagal).put("cekGagal", terpasang == null ? gagal : gagalRilis || rilis == null)
+            .put("github", rilis == null ? "" : rilis.optString("nama")).put("isi", kabar.optString("status")).put("kapan", num("kbKapan"))
             .put("sumber", new JSONArray(java.util.Arrays.asList(SUMBER))).put("kabar", pesanan(hari)).put("wajib", wajib(kode, hari))
             .put("threads", kabar.optString("threads").matches("https://www\\.threads\\.(com|net)/@[\\w.]{1,16}") ? kabar.optString("threads") : "");
-        JSONObject b = baru(kode), m = kabar.optJSONObject("minimal");
+        JSONObject b = baru(kode), m = terpasang != null ? null : kabar.optJSONObject("minimal");
         if (b != null) {
             JSONArray l = b.optJSONArray("isi"), r = new JSONArray();
             for (int i = 0; l != null && i < l.length() && r.length() < 3; i++) r.put(potong(l.optString(i), 48));
@@ -193,7 +264,7 @@ public class Status {
             c.setReadTimeout(8000);
             c.setUseCaches(false);
             c.setRequestProperty("User-Agent", "KanalKu");
-            c.setRequestProperty("Accept", "application/vnd.github.raw, text/plain");
+            c.setRequestProperty("Accept", LATEST.equals(u) ? "application/vnd.github+json" : "application/vnd.github.raw, text/plain");
             if (c.getResponseCode() != 200) throw new IOException("kode " + c.getResponseCode());
             InputStream in = c.getInputStream();
             ByteArrayOutputStream o = new ByteArrayOutputStream();
