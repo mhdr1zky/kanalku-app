@@ -68,10 +68,24 @@ jobs:
           umask 077
           printf '%s' "$KUNCI_API" | tr -d '[:space:]' > app/src/main/assets/kunci-api.txt
           test -s app/src/main/assets/kunci-api.txt || { echo "::error::KUNCI_API kosong"; exit 1; }
-      - run: bash gradlew --no-daemon assembleDebug
+      - name: Siapkan penandatanganan tetap bila tersedia
+        env:
+          KUNCI_JKS: ${{ secrets.KUNCI_JKS }}
+          KUNCI_SANDI: ${{ secrets.KUNCI_SANDI }}
+          ALIAS_JKS: ${{ secrets.ALIAS_JKS }}
+        run: |
+          umask 077
+          if [ -n "$KUNCI_JKS" ] && [ -n "$KUNCI_SANDI" ] && [ -n "$ALIAS_JKS" ]; then
+            printf '%s' "$KUNCI_JKS" | base64 -d > kunci.jks
+            printf 'storeFile=kunci.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' "$KUNCI_SANDI" "$ALIAS_JKS" "$KUNCI_SANDI" > keystore.properties
+            echo "VARIANT=release" >> "$GITHUB_ENV"
+          else
+            echo "VARIANT=debug" >> "$GITHUB_ENV"
+          fi
+      - run: bash gradlew --no-daemon "assemble${VARIANT^}"
       - name: Periksa sertifikat dan akses playlist YouTube
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk KanalKu-1.3.apk
+          cp "app/build/outputs/apk/$VARIANT/app-$VARIANT.apk" KanalKu-1.3.apk
           signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           aapt=$(dirname "$signer")/aapt
           "$aapt" dump badging KanalKu-1.3.apk > "$RUNNER_TEMP/badging"
@@ -80,6 +94,14 @@ jobs:
           CERT=$("$signer" verify --print-certs KanalKu-1.3.apk | awk '/certificate SHA-1 digest:/{print toupper($NF); exit}')
           test "${#CERT}" = 40
           echo "SHA-1: $CERT" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "CERT=$CERT" >> "$GITHUB_ENV"
+      - name: Simpan hanya sebagai draf untuk pengelola repositori
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "uji-terbatas-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" KanalKu-1.3.apk --draft --target "$GITHUB_SHA" --title "KanalKu 1.3 terbatas #$GITHUB_RUN_NUMBER — jangan terbitkan" --notes "Khusus pengelola. SHA-1 $CERT. Periksa hasil uji akses YouTube di Actions sebelum memasang. APK berisi kunci API. Jangan terbitkan atau bagikan."
+      - name: Uji akses YouTube dari APK tersimpan
+        run: |
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error, zipfile
           with zipfile.ZipFile('KanalKu-1.3.apk') as apk:
@@ -93,18 +115,17 @@ jobs:
           except urllib.error.HTTPError as e:
               err = json.load(e)['error']
               reason = (err.get('details') or err.get('errors') or [{}])[0].get('reason','')
+              msg = err.get('message','').lower()
+              for clue in ['android','blocked','quota','disabled','expired','not valid','referer','ip address','suspended','leaked']:
+                  if clue in msg:
+                      print('Kategori penolakan:',clue)
               raise SystemExit('YouTube HTTP %s %s' % (e.code, reason))
           except Exception as e:
               raise SystemExit(type(e).__name__)
           print('Playlist YouTube berhasil dibaca')
           PY
-      - name: Simpan hanya sebagai draf untuk pengelola repositori
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "uji-terbatas-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" KanalKu-1.3.apk --draft --target "$GITHUB_SHA" --title "KanalKu 1.3 terbatas #$GITHUB_RUN_NUMBER — jangan terbitkan" --notes "Khusus pengelola. APK debug berisi kunci API. Jangan terbitkan atau bagikan."
       - if: always()
-        run: rm -f app/src/main/assets/kunci-api.txt KanalKu-1.3.apk
+        run: rm -f kunci.jks keystore.properties app/src/main/assets/kunci-api.txt KanalKu-1.3.apk
 
   # APK rilis: berisi kunci YouTube Data API dan ditandatangani dengan kunci rilis, semuanya dari Secrets.
   # Dijalankan manual dari tab Actions. Hasilnya menjadi draf di halaman Releases.
