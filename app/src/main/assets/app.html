@@ -669,7 +669,9 @@ h1{font-size:56px;line-height:1.1;font-weight:700}
 .love::before{content:"♥"}
 .love.loved,#btns #playerFav.loved{color:white;background:#cc174d}
 #app.hp #btns #playerFav{font-size:48px;line-height:88px}
-#play.cepat #btns #playerFav{display:none}
+#app.hp #btns .ka i{margin:0 6px}
+#app.hp #btns .ka .kp{width:120px}
+#app.hp #play.suara #btns #playerFav,#play.cepat #btns #playerFav{display:none}
 #favRepeat{position:absolute;left:640px;top:58px;line-height:50px;height:50px;font-size:23px}
 #favSettings .b{margin:12px 8px}
 #favSettings p{max-width:800px;margin:25px auto}
@@ -876,7 +878,7 @@ function selesai(){load();if(!st.items.length){var e=$('ek');cls(e,'g',true);e.t
 // Semua Video: dua sumber per putaran, satu permintaan aktif, satu pemutar.
 var mix=null,mixSeq=0,combined={id:'@semua',title:'Semua Video',type:'list'};
 // Favorit memakai sumber pilihan orang tua dan antrean virtual Semua Video.
-var favMap=Object.create(null),favList=[],favLast='',favMode=['Semua kanal','Hanya favorit','Prioritaskan favorit'];
+var favMap=Object.create(null),favList=[],favMode=['Semua kanal','Hanya favorit','Prioritaskan favorit'];
 function favOnly(){return st.modeFav===1}
 function favPage(){return det===combined&&mix&&mix.fav}
 function favLock(){return favOnly()||st.pinFav===1}
@@ -1164,7 +1166,7 @@ function act(e){var a=e.getAttribute('data-a'),i=+e.getAttribute('data-i'),f=e.g
  case'favRepeat':call('opt','ulangFav',((st.ulangFav||0)+1)%3);load();e.textContent=favRepeat();break;
  case'mixRetry':mix.paused=mix.failed=false;mix.empty=0;mix.sources=mix.sources.concat(mix.retry||[]);mix.retry=[];mixLoad();break;
  case'mixPlay':
-  var at=0;if(favPage()){var last=call('last','@favorit').split(' ')[0];favList.some(function(v,j){if(v.id!==last)return false;at=j;return true})}
+  var at=0;if(favPage()){var last=call('last','@favorit').split(' ')[0];feeds[combined.id].items.some(function(v,j){if(v.id!==last)return false;at=j;return true})}
   mixStart(at,false);break;
  case'item':pick(i);break;case'home':home();break;case'back':back();break;case'parent':openParent();break;case'newpin':newPin(pinNow);break;case'cari':cari();break;case'kanal':detail(det);break;case'huruf':huruf(a);break;case'hs':if(det===combined){mixStart(i,false);break}cS=i;play(det,feeds[det.id].items,i,'cari');break;case'coba':coba();break;case'd':var c=e.getAttribute('data-a');if(c==='x'){pinBuf=pinBuf.slice(0,-1);dots()}else if(c==='b')pinBack();else digit(c);break;
  case'all':if(det===combined)mixStart(0,true);else acak();break;
