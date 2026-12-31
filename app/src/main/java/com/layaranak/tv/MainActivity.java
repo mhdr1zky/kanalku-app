@@ -211,7 +211,13 @@ public class MainActivity extends Activity {
     }
 
     private synchronized String run(String cmd, String a, String b) throws Exception {
-        if (cmd.equals("state")) return new JSONObject().put("items", core.items()).put("blokir", core.idBlokir()).put("left", core.left()).put("total", core.total()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis(), kode(), hari())).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
+        if (cmd.equals("favorit")) return core.favorit().toString();
+        if (cmd.equals("ubahFavorit")) {
+            JSONObject v = new JSONObject(b);
+            return String.valueOf(core.ubahFavorit(a, v.optString("kanal"), v.optString("title"),
+                v.getBoolean("tambah"), v.optString("pin")));
+        }
+        if (cmd.equals("state")) return new JSONObject().put("modeFav", core.opt("modeFav")).put("pinFav", core.opt("pinFav")).put("ulangFav", core.opt("ulangFav")).put("items", core.items()).put("blokir", core.idBlokir()).put("left", core.left()).put("total", core.total()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis(), kode(), hari())).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
         if (cmd.equals("tick")) { long l = core.tick(Integer.parseInt(a)); return core.sleeping() ? "0" : String.valueOf(l); }
         if (cmd.equals("limit")) { core.setLimit(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("addTime")) { core.addTime(Integer.parseInt(a)); return "true"; }
