@@ -179,7 +179,7 @@ public class Core {
     // tema = tampilan (0 luar angkasa, 1 taman bunga) ----
     public synchronized int opt(String k) { return (int) num("opt:" + k, k.equals("vol") ? 100 : 0); }
     public synchronized void setOpt(String k, int v) {
-        int max = k.equals("cc") || k.equals("tema") ? 1 : k.equals("vol") ? 100 : -1;
+        int max = k.equals("modeFav") || k.equals("ulangFav") ? 2 : k.equals("pinFav") || k.equals("cc") || k.equals("tema") ? 1 : k.equals("vol") ? 100 : -1;
         if (max > 0) s.put("opt:" + k, String.valueOf(Math.max(0, Math.min(max, v))));
     }
 
@@ -216,6 +216,43 @@ public class Core {
             s.put("items", a.toString());
             return true;
         } catch (JSONException e) { throw new RuntimeException(e); }
+    }
+
+    // Pilihan lokal milik pengguna. Judul hanya cache sementara.
+    public synchronized JSONArray favorit() throws JSONException {
+        String raw = s.get("favorit");
+        if (raw == null) return new JSONArray();
+        JSONArray a = new JSONArray(raw);
+        boolean berubah = false;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject v = a.getJSONObject(i);
+            long umur = c.now() - v.optLong("waktu");
+            if (v.has("title") && (umur < 0 || umur >= 30L * 86400000)) {
+                v.remove("title");
+                berubah = true;
+            }
+        }
+        if (berubah) s.put("favorit", a.toString());
+        return a;
+    }
+
+    public synchronized boolean ubahFavorit(String id, String kanal, String title, boolean tambah, String pin) throws JSONException {
+        if (!id.matches("[\\w-]{11}")) return false;
+        if ((opt("modeFav") == 1 || opt("pinFav") == 1) && !check(pin)) return false;
+        JSONArray a = favorit(), r = new JSONArray();
+        if (tambah) {
+            if (!ids().contains(kanal)) return false;
+            JSONArray blok = idBlokir();
+            for (int i = 0; i < blok.length(); i++) if (id.equals(blok.getString(i))) return false;
+            r.put(new JSONObject().put("id", id).put("kanal", kanal).put("waktu", c.now())
+                .put("title", title.substring(0, Math.min(120, title.length()))));
+        }
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject v = a.getJSONObject(i);
+            if (!id.equals(v.getString("id"))) r.put(v);
+        }
+        s.put("favorit", r.toString());
+        return true;
     }
 
     // ---- Video yang diblokir dari halaman kanal, terbaru di depan, paling banyak 1000: [{id, title, kanal, hari}] ----
