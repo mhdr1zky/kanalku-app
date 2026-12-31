@@ -666,6 +666,7 @@ h1{font-size:56px;line-height:1.1;font-weight:700}
 #favEmpty{font-size:28px;text-align:center;padding:62px}
 .love,#btns #playerFav{font:normal 34px/50px sans-serif;text-align:center;color:#324b74;background:#fff;border:0}
 .love{position:absolute;right:10px;top:10px;z-index:2;border-radius:50%;width:48px;height:48px;line-height:48px;cursor:pointer;box-shadow:0 2px 8px #00205e55}
+.love::before{content:"♥"}
 .love.loved,#btns #playerFav.loved{color:white;background:#cc174d}
 #app.hp #btns #playerFav{font-size:48px;line-height:88px}
 #play.cepat #btns #playerFav{display:none}
@@ -898,7 +899,7 @@ function favPrefs(){
  show('favSettings',$('fmode'))
 }
 function favHeart(v){
- return '<button class="love'+(favMap[v.id]?' loved':'')+'" aria-label="Favorit" aria-pressed="'+!!favMap[v.id]+'">♥</button>'
+ return '<button class="love'+(favMap[v.id]?' loved':'')+'" aria-label="Favorit" aria-pressed="'+!!favMap[v.id]+'"></button>'
 }
 function playingFav(){
  if(!item)return null;
@@ -1050,6 +1051,7 @@ function mixStep(d){
  }
  if(pos>=m.order.length){
   if(m.busy||(!m.paused&&m.sources.length)){m.waiting=true;mixLoad();return}
+  if(m.fav&&!m.bad&&!seenPlay)call('mark','@favorit','- 0');
   if(cur==='play')detail(det);return
  }
  m.waiting=false;m.manual=false;m.pos=pos;epAt=m.order[pos];
