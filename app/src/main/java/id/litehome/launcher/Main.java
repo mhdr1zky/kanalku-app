@@ -243,7 +243,7 @@ public final class Main extends Activity {
         Intent fallback=null;
         for(ResolveInfo r:pm.queryIntentActivities(homeIntent(),PackageManager.MATCH_DEFAULT_ONLY)){
             ActivityInfo a=r.activityInfo;
-            if(pkg.equals("id.litehome.tv")||!a.exported||a.packageName.equals(getPackageName())||a.packageName.equals("android"))continue;
+            if(a.packageName.equals("id.litehome.tv")||!a.exported||a.packageName.equals(getPackageName())||a.packageName.equals("android"))continue;
             Intent i=homeIntent().setClassName(a.packageName,a.name);
             if(GOOGLE.equals(a.packageName))return i;
             if(a.packageName.contains("factory")||a.packageName.contains("setup")||a.packageName.contains("settings"))continue;
