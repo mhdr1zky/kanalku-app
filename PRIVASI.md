@@ -8,6 +8,12 @@ KanalKu dibuat untuk anak dan diatur oleh orang tua. Prinsipnya sederhana: Kanal
 
 PIN, persetujuan orang tua, daftar kanal, daftar video, video yang diblokir, pilihan favorit dan pengaturan mode tontonan, posisi terakhir menonton, waktu nonton, dan pengaturan. Semuanya hanya ada di perangkat Anda dan hilang saat aplikasi atau datanya dihapus. Daftar video dari YouTube disimpan paling lama 30 hari.
 
+## TV Saya (1.6)
+
+Daftar aplikasi yang dapat dibuka, pilihan input dan izin video anak digunakan di perangkat. KanalKu menyimpan nama dan alamat berkas lokal yang disetujui serta izin bacanya sampai orang tua mencabut izin atau data aplikasi dihapus. Isi video tidak disalin. Saat video lokal diputar, HP yang terhubung melihat label “Video lokal”, durasi, posisi, volume dan status putar. Nama berkas serta alamatnya tidak dikirim ke HP.
+
+Pemilih berkas menjeda kendali HP hingga dua menit. Membuka aplikasi lain mengakhiri sesi ketika KanalKu masuk latar belakang. Aplikasi lain menerapkan kebijakan privasi dan batas waktunya sendiri.
+
 ## Yang tidak dikumpulkan
 
 KanalKu tidak meminta nama, foto, lokasi, atau akun. KanalKu tidak punya server sendiri, pelacak, atau iklan.

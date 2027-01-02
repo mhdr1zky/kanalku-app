@@ -454,6 +454,21 @@ public class MainActivity extends Activity {
             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
     }
 
+    private final Runnable pickerTimeout = () -> {
+        if (!foreground) stopServer();
+    };
+    private synchronized void pauseRemote() {
+        if (pusat.selecting() && server != null && server.endPairing()) {
+            // Pemilih dokumen membuka aktivitas Android. Tolak perintah hingga TV kembali.
+            server.suspendForPicker(true);
+            utas.postDelayed(pickerTimeout, 120000);
+        } else stopServer();
+    }
+    private synchronized void resumeRemote() {
+        utas.removeCallbacks(pickerTimeout);
+        if (server != null) server.suspendForPicker(false);
+    }
+
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (pusat != null) pusat.picked(request, result, data);
@@ -461,6 +476,7 @@ public class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         if (intent.hasCategory(Intent.CATEGORY_HOME)) {
+            pusat.abandonPicker();
             pusat.close();
             if (web != null) js("if(window.App){App.pause();App.start()}");
         }
@@ -473,7 +489,7 @@ public class MainActivity extends Activity {
         super.onStop();
         if (web == null) return;
         web.evaluateJavascript("window.App&&App.pause()", null);
-        stopServer();
+        pauseRemote();
         web.onPause();
         aman.run();
     }
@@ -485,6 +501,7 @@ public class MainActivity extends Activity {
     @Override protected void onStart() {
         super.onStart();
         foreground = true;
+        resumeRemote();
         if (web == null) return;
         web.onResume();
         web.evaluateJavascript("window.App&&App.cek()", null);

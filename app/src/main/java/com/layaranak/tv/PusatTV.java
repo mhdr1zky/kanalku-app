@@ -34,6 +34,8 @@ final class PusatTV {
     final MediaLokal media;
     private AlertDialog panel;
     private int pending;
+    boolean selecting() { return pending != 0; }
+    void abandonPicker() { pending = 0; }
     private static final String FILES = "files";
     private static final String GOOGLE = "com.google.android.apps.tv.launcherx";
     private static final String MANAGER = "dev.dworks.apps.anexplorer.free";
@@ -64,6 +66,13 @@ final class PusatTV {
             .setNegativeButton("Kembali", (d,n) -> { if (back != null) back.run(); });
         if (back != null) b.setOnCancelListener(d -> back.run());
         panel = b.show();
+        android.widget.ListView items = panel.getListView();
+        items.setBackgroundColor(0xff00205e);
+        items.setDivider(new android.graphics.drawable.ColorDrawable(0xff25488a));
+        items.setDividerHeight(1);
+        items.setSelector(new android.graphics.drawable.ColorDrawable(0xff125fbf));
+        items.setSelection(0);
+        items.requestFocus();
     }
     private void show(String title, Runnable back, Object... entries) {
         List<String> labels = new ArrayList<>();
@@ -196,11 +205,25 @@ final class PusatTV {
         pending = request;
         try { tv.startActivityForResult(pick,request); }
         catch (RuntimeException ex) {
+            if (request == WATCH) {
+                try {
+                    Intent fallback = new Intent(Intent.ACTION_GET_CONTENT).setType("video/*")
+                        .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_LOCAL_ONLY,true)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    tv.startActivityForResult(fallback, WATCH);
+                    return;
+                } catch (RuntimeException missing) { /* lanjutkan dengan petunjuk */ }
+            }
             pending = 0;
-            note("Pemilih video tidak tersedia. Gunakan pemutar bawaan atau pengelola berkas.");
+            note("Pemilih berkas Android tidak tersedia. Coba pemutar bawaan atau pengelola berkas.");
         }
     }
     void picked(int request, int result, Intent data) {
+        if (request == 732) {
+            if (result == Activity.RESULT_OK) note("KanalKu dipilih sebagai Home. Tekan Home untuk menguji.");
+            else note("Home belum diganti. Beranda lama tetap tersedia.");
+            return;
+        }
         if (pending == 0 || request != pending) return;
         pending = 0;
         if (result != Activity.RESULT_OK || data == null) return;
@@ -272,7 +295,10 @@ final class PusatTV {
                 RoleManager roles=tv.getSystemService(RoleManager.class);
                 if (roles!=null && roles.isRoleAvailable(RoleManager.ROLE_HOME)) {
                     if (roles.isRoleHeld(RoleManager.ROLE_HOME)) { note("KanalKu sudah menjadi beranda."); return; }
-                    if (launch(roles.createRequestRoleIntent(RoleManager.ROLE_HOME))) return;
+                    try {
+                        tv.startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_HOME), 732);
+                        return;
+                    } catch (RuntimeException unsupported) { /* buka setelan Home */ }
                 }
             }
             if (!launch(new Intent(Settings.ACTION_HOME_SETTINGS))) note("Tekan Home untuk memilih. TV mungkin membatasi pergantian beranda.");

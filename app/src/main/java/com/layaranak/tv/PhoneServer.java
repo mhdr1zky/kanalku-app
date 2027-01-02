@@ -40,6 +40,8 @@ public class PhoneServer {
     private int attempts;
     private boolean paired;
     private volatile boolean stopped;
+    private volatile boolean suspended;
+    void suspendForPicker(boolean suspend) { suspended = suspend; }
     // Tidak ada antrean perintah lama. Utas menganggur dilepas setelah 20 detik.
     private final ThreadPoolExecutor workers = new ThreadPoolExecutor(0, 3, 20, TimeUnit.SECONDS,
         new SynchronousQueue<Runnable>());
@@ -139,6 +141,10 @@ public class PhoneServer {
             if (l.startsWith("x-token:")) tok = l.substring(8).trim();
         }
         if (stopped) return;
+        if (suspended) {
+            json(k, 503, new JSONObject().put("error","TV sedang memilih berkas."));
+            return;
+        }
         if (req[0].equals("GET") && req[1].equals("/")) { send(k, 200, "text/html", page); return; }
         if (req[0].equals("POST") && req[1].equals("/update") && ours) { update(k, in, len, tok); return; }
         // Tajuk khusus mencegah situs lain di peramban HP mengirim perintah ke TV.

@@ -10,6 +10,10 @@ Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk 
 > [!NOTE]
 > KanalKu adalah proyek pribadi. Aplikasi ini **tidak terafiliasi dengan YouTube, Google, atau kanal mana pun**.
 
+## TV Saya · uji 1.6
+
+Buka **Orang tua → Atur TV** untuk memilih aplikasi, video USB, HDMI dan beranda. Android tetap mengatur tombol Home. Baca [cara mencoba dan kembali ke Google TV](docs/LAUNCHER-TV.md) sebelum mengganti beranda.
+
 ## Untuk ayah bunda
 
 - **Pilih kanalnya sendiri.** Mulai dari 30 kanal anak, lalu tambah kanal lain dengan mengetik namanya di TV, atau tambah kanal, playlist, dan video lewat HP.
