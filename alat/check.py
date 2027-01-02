@@ -14,7 +14,7 @@ for p in src.rglob('*.xml'): xml.parse(p)
 if len(sys.argv)>1:
     with zipfile.ZipFile(sys.argv[1]) as z:
         assert z.testzip() is None
-        d=z.read('classes.dex')
+        d=b''.join(z.read(n) for n in z.namelist() if n.endswith('.dex'))
         assert b'Lid/litehome/tv/Main;' in d
         assert b'WebView' not in d
         assert b'PhoneServer' not in d
