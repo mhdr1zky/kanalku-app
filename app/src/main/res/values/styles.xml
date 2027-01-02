@@ -1,0 +1,7 @@
+<resources>
+    <style name="Lite" parent="android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#0B1526</item>
+        <item name="android:colorAccent">#70EFCE</item>
+    </style>
+</resources>

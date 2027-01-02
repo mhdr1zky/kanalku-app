@@ -1,51 +1,16 @@
-plugins {
-    id 'com.android.application'
-}
-
-// Kunci rilis dibaca dari keystore.properties, yang tidak boleh ikut diunggah.
-def kunci = new Properties()
-def berkasKunci = rootProject.file('keystore.properties')
-if (berkasKunci.exists()) berkasKunci.withInputStream { kunci.load(it) }
-
+plugins { id 'com.android.application' }
 android {
-    namespace 'com.layaranak.tv'
+    namespace 'id.litehome.tv'
     compileSdk 34
-
     defaultConfig {
-        applicationId 'com.layaranak.tv'
-        minSdk 21
+        applicationId 'id.litehome.tv'
+        minSdk 26
         targetSdk 34
-        versionCode VERSI_KODE.toInteger()
-        versionName VERSI_NAMA
+        versionCode 1
+        versionName '1.0'
     }
-
-    signingConfigs {
-        if (berkasKunci.exists()) {
-            rilis {
-                storeFile rootProject.file(kunci['storeFile'])
-                storePassword kunci['storePassword']
-                keyAlias kunci['keyAlias']
-                keyPassword kunci['keyPassword']
-            }
-        }
-    }
-
-    buildTypes {
-        release {
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (berkasKunci.exists()) signingConfig signingConfigs.rilis
-        }
-    }
-
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
-    }
-
-    lint {
-        // Aplikasi dipasang langsung, bukan lewat Play Store.
-        checkReleaseBuilds false
     }
 }

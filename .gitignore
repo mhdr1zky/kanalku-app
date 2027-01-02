@@ -1,22 +1,6 @@
-# Rahasia: jangan pernah diunggah
+.gradle/
+build/
+local.properties
 *.jks
 *.keystore
-keystore.properties
-
-# Hasil pembuatan
-build/
-.gradle/
-*.apk
-*.aab
-local.properties
-
-# Alat dan sistem
 .idea/
-*.iml
-__pycache__/
-*.pyc
-.venv/
-.DS_Store
-
-# Kunci YouTube Data API
-app/src/main/assets/kunci-api.txt
