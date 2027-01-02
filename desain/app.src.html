@@ -219,7 +219,7 @@ h1{font-size:56px;line-height:1.1;font-weight:700}
 @keyframes goyang{0%,5%{transform:rotate(0deg)}8%{transform:rotate(-6deg)}11%{transform:rotate(6deg)}14%{transform:rotate(-3deg)}17%,100%{transform:rotate(0deg)}}
 @keyframes denyut{0%,22%{transform:scale(1)}29%{transform:scale(1.24)}36%,100%{transform:scale(1)}}
 #teks h1{position:absolute;left:0;top:46px;font-size:52px;line-height:60px}#teks .sb{position:absolute;left:0;top:112px;font-size:22px;line-height:28px;color:#c9dcff}#teks .in>.b{position:absolute;right:0;top:62px}
-#tk{position:absolute;left:0;right:0;top:176px}#tk .r{position:relative;padding:26px 0 26px 360px;border-top:2px solid #1d468f;line-height:36px}#tk .r b{position:absolute;left:0;top:26px;font-size:28px;font-weight:700}#tk.rapat .r{padding:19px 0 19px 360px;font-size:24px;line-height:32px}#tk.rapat .r b{top:19px;font-size:26px}
+#tk{position:absolute;left:0;right:0;top:176px}#tk .r{position:relative;padding:26px 0 26px 360px;border-top:2px solid #1d468f;line-height:36px}#tk .r b{position:absolute;left:0;top:26px;font-size:28px;font-weight:700}#tk.rapat .r{padding:9px 0 9px 360px;font-size:24px;line-height:32px}#tk.rapat .r b{top:9px;font-size:26px}
 #tk .kd{float:left;width:300px;padding:30px 30px 20px;margin-right:60px;border-radius:44px;background:#fff}#tk .kd svg{display:block;width:240px;height:240px}#tk .ks{padding-top:20px;line-height:38px}#tk .ks b{display:block;margin-top:24px;font-size:30px;color:#fed505}
 /* Pilih dan atur kanal */
 #edit .in{height:164px;padding-top:0}#edit .lk{position:absolute;left:0;top:36px}#edit h1{position:absolute;left:0;top:46px;font-size:52px;line-height:60px;white-space:nowrap}#ek{position:absolute;left:0;top:112px;font-size:22px;line-height:28px;color:#c9dcff;white-space:nowrap}#ek.g{color:#fed505;font-weight:700}
@@ -398,7 +398,7 @@ function pick(i){if(favOnly())return combinedPage(true);at0=i;kecK='';var x=st.i
 var awalan=false,asalT='awal',KONTAK='__KONTAK__';
 function pertama(){load();if(st.setuju===false){awalan=true;show('awal');return}if(st.items.length){awalan=false;home();return}awalan=true;if(!st.hasPin)newPin('');else if(pinNow)edit();else masukPin(edit)}
 function baris(L){return L.map(function(x){return'<div class="r"><b>'+x[0]+'</b>'+x[1]+'</div>'}).join('')}
-function teks(w){if(cur!=='teks')asalT=cur;load();var P=w==='privasi',L=[['Yang disimpan','PIN, daftar kanal dan video, waktu nonton, dan pengaturan. Hanya ada di perangkat ini dan hilang saat aplikasi dihapus.'],['Yang tidak dikumpulkan','KanalKu tidak meminta nama, foto, lokasi, atau akun anak. Tidak ada iklan dari KanalKu.'],['Layanan YouTube','Memakai YouTube API Services dan pemutar mode privasi. Pencarian kanal dikirim ke YouTube. Kebijakan: policies.google.com/privacy'],['Lewat HP','Gunakan Wi-Fi tepercaya. HP yang dipasangkan bisa mengatur kanal dan mengendalikan video selama aplikasi terbuka. Pilih Putuskan HP untuk mengakhiri sesi.'],['Pemeriksaan layanan','Membaca kabar dari GitHub, dan menghitung jumlah perangkat aktif sekali sehari tanpa ID perangkat. '+dicek()]];
+function teks(w){if(cur!=='teks')asalT=cur;load();var P=w==='privasi',L=[['Yang disimpan','PIN, daftar kanal dan video, waktu nonton, dan pengaturan. Hanya ada di perangkat ini dan hilang saat aplikasi dihapus.'],['Yang tidak dikumpulkan','KanalKu tidak meminta nama, foto, lokasi, atau akun anak. Tidak ada iklan dari KanalKu.'],['Layanan YouTube','Memakai YouTube API Services dan pemutar mode privasi. Pencarian kanal dikirim ke YouTube. Kebijakan: policies.google.com/privacy'],['Lewat HP','Gunakan Wi-Fi tepercaya. HP bisa mengatur kanal dan video sampai Anda memilih Putuskan HP atau keluar dari aplikasi.'],['Pemeriksaan layanan','Membaca kabar dari GitHub, dan menghitung jumlah perangkat aktif sekali sehari tanpa ID perangkat. '+dicek()]];
  if(KONTAK)L.push(['Kontak',esc(KONTAK)+'<br>Halaman ini publik, jadi jangan tulis data pribadi atau data anak.']);$('tj').textContent=P?'Kebijakan privasi':'Ketentuan YouTube';$('ts').textContent=P?'Berlaku sejak versi 1.1':'Berlaku untuk semua video di KanalKu';cls($('tk'),'rapat',L.length>4);
  $('tk').innerHTML=P?baris(L):'<div class="kd">'+qr('https://www.youtube.com/t/terms')+'</div><p class="ks">Video di KanalKu berasal dari YouTube. Dengan memakai KanalKu, Anda juga menyetujui Ketentuan Layanan YouTube.<br><br>Arahkan kamera HP ke kode ini untuk membacanya.<b>youtube.com/t/terms</b></p>';show('teks')}
 function tutupT(){var w=$('tj').textContent==='Kebijakan privasi'?'privasi':'syarat';show(asalT,$(asalT).querySelector('[data-f='+w+']'))}
@@ -845,7 +845,15 @@ function skip(n){if(det===combined){save();mixStep(n);return}buka('');size();to=
 function seek(t){var d=pl.getDuration()||1e9;to=Math.max(0,Math.min(d-1,t));hud(paused()?0:3000);clearTimeout(toT);toT=setTimeout(function(){try{pl.seekTo(to,true)}catch(e){}toT=setTimeout(function(){to=-1},700)},150)}
 // Remote HP memakai antrean, pemutar dan batas waktu yang sama dengan remote TV.
 var videoSeq=0;
-function refreshPhone(){
+function refreshPhone(paired){
+ if(paired){
+  if(cur==='phone'){
+   $('pst').textContent='HP tersambung. Silakan pilih Kembali.';
+   $('qr').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="39" fill="#3bb605"/><path d="M30 50L44 64L71 36" fill="none" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+   $('url').textContent='HP tersambung'
+  }
+  return
+ }
  load();
  if(cur==='home')return home();
  if(cur==='edit')return edit();
@@ -872,15 +880,16 @@ function remoteQueue(){
 function remote(action,value,video){
  if(cur!=='play')return {active:false};
  if(!plSiap||!pl||!seenPlay||det===combined&&mix.waiting)return {active:false,loading:true};
- var q=remoteQueue(),d=Math.floor(pl.getDuration()||0);
+ var d=Math.floor(pl.getDuration()||0),q;
  if(action!=='status'){
   if(video!==videoSeq)return remote('status');
   if(action==='stop'){save();done();return {active:false}}
   if(blocked())return {active:false};
-  if(action==='play'&&paused()||action==='pause'&&!paused())toggle();
+  if(action==='next'||action==='prev'||action==='pick')q=remoteQueue();
+  if((action==='play'&&paused())||(action==='pause'&&!paused()))toggle();
   if(action==='seek'&&d>0)seek(value);
   if(action==='volume')volume(value);
-  if(action==='prev'&&q.prev||action==='next'&&q.next)skip(action==='next'?1:-1);
+  if((action==='prev'&&q.prev)||(action==='next'&&q.next))skip(action==='next'?1:-1);
   if(action==='pick'&&value!==q.pos&&q.choices.some(function(v){return v.index===value})){
    save();clearTimeout(toT);to=-1;
    if(det===combined)mixStep(value-q.pos);
@@ -888,7 +897,7 @@ function remote(action,value,video){
   }
   return remote('status')
  }
- q.active=true;q.video=videoSeq;q.duration=d;q.time=Math.floor(to>=0?to:pl.getCurrentTime()||0);
+ q=remoteQueue();q.active=true;q.video=videoSeq;q.duration=d;q.time=Math.floor(to>=0?to:pl.getCurrentTime()||0);
  q.title=(pl.getVideoData().title||item.title).slice(0,160);q.paused=paused();q.volume=bisu?0:st.vol;
  return q
 }

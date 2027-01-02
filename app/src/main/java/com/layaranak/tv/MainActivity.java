@@ -338,7 +338,7 @@ public class MainActivity extends Activity {
             String ip = ip();
             if (!foreground || ip == null) return "";
             if (server == null) server = new PhoneServer(core, asset("hp.html"), new PhoneServer.YouTubeTitles(feed),
-                new Runnable() { public void run() { js("App.refresh()"); } }, new Updates(), remote);
+                paired -> js("App.refresh(" + paired + ")"), new Updates(), remote);
             return "http://" + ip + ":" + server.start() + "/#" + server.pair();
         }
         if (cmd.equals("phoneEndPairing")) { if (server != null && !server.endPairing()) stopServer(); return "true"; }

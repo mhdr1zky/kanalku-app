@@ -33,7 +33,9 @@ with P() as p:
     tv.add_init_script(MOCK); tv.route('**/*',rt); tv.goto('https://com.layaranak.tv/')
     tv.evaluate("__s.pin='1234';App.start()")
     tv.click('#home .pk');tv.evaluate("'1234'.split('').forEach(App.key)")
-    tv.click('#parent [data-f=phone]');tv.click('#phone [data-f=parent2]')
+    tv.click('#parent [data-f=phone]');tv.evaluate('App.refresh(true)')
+    assert tv.inner_text('#url')=='HP tersambung'
+    tv.click('#phone [data-f=parent2]')
     tv.click('#parent [data-f=tema]');tv.evaluate("App.key('back')")
     assert tv.evaluate('__s.pairEnded && !__s.disconnect')
     tv.click('#parent [data-f=home]');tv.locator('#homeG .k').first.click()

@@ -46,15 +46,16 @@ public class PhoneServer {
     private final Core core;
     private final byte[] page;
     private final Titles titles;
-    private final Runnable changed;
+    public interface Listener { void changed(boolean paired); }
+    private final Listener listener;
     private final Updater updater;
     private static final int MAX_APK = 80000000;
     private final String token;
     private ServerSocket ss;
 
-    public PhoneServer(Core core, byte[] page, Titles titles, Runnable changed, Updater updater, Remote remote) {
+    public PhoneServer(Core core, byte[] page, Titles titles, Listener listener, Updater updater, Remote remote) {
         this.remote = remote;
-        this.core = core; this.page = page; this.titles = titles; this.changed = changed; this.updater = updater;
+        this.core = core; this.page = page; this.titles = titles; this.listener = listener; this.updater = updater;
         byte[] b = new byte[16];
         random.nextBytes(b);
         StringBuilder sb = new StringBuilder();
@@ -77,6 +78,7 @@ public class PhoneServer {
         if (!code.equals(input)) return false;
         paired = true;
         endPairing();
+        listener.changed(true);
         return true;
     }
 
@@ -179,7 +181,7 @@ public class PhoneServer {
             return;
         }
         if (req[1].equals("/tambah")) { add(k, f, o); return; }
-        if (req[1].equals("/hapus")) { core.remove(f.get("id")); changed.run(); json(k, 200, state(o)); return; }
+        if (req[1].equals("/hapus")) { core.remove(f.get("id")); listener.changed(false); json(k, 200, state(o)); return; }
         json(k, 404, o);
     }
 
@@ -223,7 +225,7 @@ public class PhoneServer {
             return;
         }
         if (page != null && t != null) titles.icon(p.getString("id"), t.optString("icon"));
-        changed.run();
+        listener.changed(false);
         o.put("cek", titles.perluDicek(p.getString("type"), p.getString("id")));
         json(k, 200, state(o));
     }
