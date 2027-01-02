@@ -32,6 +32,31 @@ with P() as p:
     ok(g.evaluate("[].every.call(document.querySelectorAll('#buka img'),function(i){return i.naturalWidth>0})"),'gambar layar pembuka')
     shot('b_motif'); g.wait_for_timeout(3000)
     ok(not g.evaluate("document.getElementById('app').classList.contains('baru')"),'animasi masuk selesai')
+    # Pintu TV anak terpisah dari pengaturan TV milik orang tua.
+    hub=b.new_page(viewport={'width':1280,'height':720})
+    hub.add_init_script(MOCK)
+    hub.route('**/*',rt)
+    hub.goto('https://com.layaranak.tv/')
+    hub.evaluate("""() => {
+       __s.pin="1234"; window.hubCalls=[];
+       const base=Layar.call;
+       Layar.call=(key,c,a,b)=>{if(c==="pusatTV"){hubCalls.push([a,b]);return 'true'}return base(key,c,a,b)};
+       App.start()
+    }""")
+    hub.click('#tvOpen')
+    assert hub.evaluate("hubCalls") == [["anak",""]]
+    hub.click('#home .pk')
+    assert not hub.is_visible('[data-f=tvAdmin]')
+    hub.evaluate("'1234'.split('').forEach(App.key)")
+    hub.wait_for_selector('#parent.on')
+    assert hub.evaluate("""() => document.querySelector('#parent .ha').getBoundingClientRect().left >
+                        document.querySelector('#parent h1').getBoundingClientRect().right""")
+    hub.click('[data-f=tvAdmin]')
+    assert hub.evaluate("hubCalls[1]") == ["orangtua","1234"]
+    hub.evaluate("App.pause()")
+    assert not hub.is_visible('[data-f=tvAdmin]')
+    hub.close()
+    ok(True, 'TV Saya dan Atur TV dibedakan dengan PIN')
     low=b.new_page(viewport={'width':1280,'height':720})
     low.on('pageerror',lambda e:err.append(str(e)))
     low.add_init_script(MOCK);low.route('**/*',rt);low.goto('https://com.layaranak.tv/')

@@ -37,6 +37,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private FrameLayout root;
     private Core core;
+    private PusatTV pusat;
     private Feed feed;
     private int profilRam;
     private Status status;
@@ -74,6 +75,9 @@ public class MainActivity extends Activity {
             public int menit() { java.util.Calendar k = java.util.Calendar.getInstance(); return k.get(java.util.Calendar.HOUR_OF_DAY) * 60 + k.get(java.util.Calendar.MINUTE); }
             public String day() { return hari(); }
         });
+        pusat = new PusatTV(this, core, () -> {
+            if (web != null && foreground) js("window.App&&App.start()");
+        });
         // Bila aplikasi mati dalam semenit pertama, anggap perangkatnya tidak kuat dan mulai dengan latar diam.
         if ("1".equals(p.getString("mulai", "0"))) p.edit().putString("lemah", "1").apply();
         profilRam = "1".equals(p.getString("lemah", "0")) ? 0 : kelasRam();
@@ -86,7 +90,11 @@ public class MainActivity extends Activity {
             t.setTextSize(24);
             t.setPadding(64, 64, 64, 64);
             t.setText("TV ini belum punya Android System WebView. Pasang atau perbarui lewat Play Store, lalu buka lagi KanalKu.");
+            t.append("\n\nTekan OK untuk kembali ke beranda bawaan.");
+            t.setFocusable(true);
+            t.setOnClickListener(v -> pusat.restoreHome());
             setContentView(t);
+            t.requestFocus();
             return;
         }
         web.setBackgroundColor(0xFF00205E);
@@ -220,6 +228,12 @@ public class MainActivity extends Activity {
                     done.countDown();
                     return;
                 }
+                if (pusat.media.active()) {
+                    try { result[0] = pusat.media.remote(action, value, video).toString(); }
+                    catch (Exception e) { result[0] = null; }
+                    finally { done.countDown(); }
+                    return;
+                }
                 web.evaluateJavascript(command, new android.webkit.ValueCallback<String>() {
                     public void onReceiveValue(String value) { result[0] = value; done.countDown(); }
                 });
@@ -240,6 +254,16 @@ public class MainActivity extends Activity {
     }
 
     private synchronized String run(String cmd, String a, String b) throws Exception {
+        if (cmd.equals("pusatTV")) {
+            final boolean parent = "orangtua".equals(a);
+            if (!foreground || !core.setuju() || (!parent && !"anak".equals(a))
+                    || (parent && !core.check(b))) return "false";
+            runOnUiThread(() -> {
+                if (!foreground || isFinishing() || isDestroyed() || pusat.media.active()) return;
+                if (parent) pusat.parent(); else pusat.child();
+            });
+            return "true";
+        }
         if (cmd.equals("favorit")) return core.favorit().toString();
         if (cmd.equals("ubahFavorit")) {
             JSONObject v = new JSONObject(b);
@@ -390,7 +414,7 @@ public class MainActivity extends Activity {
             web.postDelayed(new Runnable() { public void run() {
                 Intent i = new Intent(Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 f.setReadable(true, false);
-                i.setDataAndType(Build.VERSION.SDK_INT >= 24 ? ApkProvider.URI : Uri.fromFile(f), "application/vnd.android.package-archive");
+                i.setDataAndType(Build.VERSION.SDK_INT >= 24 ? ApkProvider.uri(MainActivity.this) : Uri.fromFile(f), "application/vnd.android.package-archive");
                 try { startActivity(i); } catch (RuntimeException e) { js("App.status('Pemasang Android tidak bisa dibuka di perangkat ini.')"); }
             }}, 1500);
         }
@@ -430,9 +454,22 @@ public class MainActivity extends Activity {
             | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
     }
 
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (pusat != null) pusat.picked(request, result, data);
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.hasCategory(Intent.CATEGORY_HOME)) {
+            pusat.close();
+            if (web != null) js("if(window.App){App.pause();App.start()}");
+        }
+    }
+
     // Keluar lewat tombol Home: video berhenti, dan area orang tua tertutup lagi.
     @Override protected void onStop() {
         foreground = false;
+        pusat.close();
         super.onStop();
         if (web == null) return;
         web.evaluateJavascript("window.App&&App.pause()", null);

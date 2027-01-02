@@ -13,6 +13,7 @@ android {
 
     defaultConfig {
         applicationId 'com.layaranak.tv'
+        manifestPlaceholders = [labelKanalKu: '@string/app_name']
         minSdk 21
         targetSdk 34
         versionCode VERSI_KODE.toInteger()
@@ -31,6 +32,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix '.uji'
+            versionNameSuffix '-uji'
+            manifestPlaceholders = [labelKanalKu: 'KanalKu Uji']
+        }
         release {
             minifyEnabled true
             shrinkResources true
