@@ -10,6 +10,9 @@ import java.net.URLEncoder;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -92,6 +95,32 @@ public class Feed {
     private void jatah(int batas) throws IOException { if (unit() >= batas) throw new IOException("batas"); }
 
     private static String e(String x) throws IOException { return URLEncoder.encode(x, "UTF-8"); }
+
+    // Kanal dan Semua Video dapat meminta halaman yang sama secara bersamaan.
+    // Kerjakan di utas pemanggil agar tidak menunggu tugas baru pada pool yang penuh.
+    private final ConcurrentHashMap<String, FutureTask<String>> pending = new ConcurrentHashMap<>();
+
+    public String page(final String id, final String next) {
+        String key = next.isEmpty() ? "first:" + id : "next:" + next;
+        FutureTask<String> task = new FutureTask<>(() -> {
+            if (!next.isEmpty()) return more(next);
+            long now = kini();
+            String hit = cached(id, now);
+            return hit != null ? hit : load(id, now);
+        });
+        FutureTask<String> other = pending.putIfAbsent(key, task);
+        try {
+            if (other == null) task.run();
+            return (other == null ? task : other).get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof Error) throw (Error) e.getCause();
+        } finally {
+            if (other == null) pending.remove(key, task);
+        }
+        return "{\"items\":[],\"next\":" + JSONObject.quote(next) + ",\"gagal\":true}";
+    }
 
     public String load(String id, long now) {
         for (String lama : new String[]{"daftar3:", "daftar4:", "daftar5:"}) s.put(lama + id, null);

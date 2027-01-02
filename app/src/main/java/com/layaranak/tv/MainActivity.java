@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private Core core;
     private Feed feed;
+    private int profilRam;
     private Status status;
     private Kanal kanal;
     private Hadir hadir;
@@ -75,7 +76,8 @@ public class MainActivity extends Activity {
         });
         // Bila aplikasi mati dalam semenit pertama, anggap perangkatnya tidak kuat dan mulai dengan latar diam.
         if ("1".equals(p.getString("mulai", "0"))) p.edit().putString("lemah", "1").apply();
-        core.setLemah(kecil() || "1".equals(p.getString("lemah", "0")));
+        profilRam = "1".equals(p.getString("lemah", "0")) ? 0 : kelasRam();
+        core.setLemah(profilRam == 0);
         p.edit().putString("mulai", "1").commit();
         aman = new Runnable() { public void run() { p.edit().putString("mulai", "0").apply(); } };
         utas.postDelayed(aman, 60000);
@@ -123,12 +125,14 @@ public class MainActivity extends Activity {
 
     private static String hari() { return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
 
-    /** RAM sampai sekitar 1,5 GB: gerakan latar dimatikan dari awal, tetap bisa dinyalakan orang tua. */
-    private boolean kecil() {
+    /** 0 ringan, 1 seimbang, 2 normal. Sisakan ruang untuk RAM yang dipakai sistem. */
+    private int kelasRam() {
         android.app.ActivityManager m = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
         android.app.ActivityManager.MemoryInfo i = new android.app.ActivityManager.MemoryInfo();
         m.getMemoryInfo(i);
-        return m.isLowRamDevice() || i.totalMem < 1600L * 1024 * 1024;
+        long mib = i.totalMem / (1024 * 1024);
+        if (m.isLowRamDevice() || mib < 1600) return 0;
+        return mib < 2560 ? 1 : 2;
     }
 
     @SuppressWarnings("deprecation")
@@ -189,7 +193,9 @@ public class MainActivity extends Activity {
     }
 
     private void js(final String code) {
-        runOnUiThread(new Runnable() { public void run() { web.evaluateJavascript(code, null); } });
+        runOnUiThread(new Runnable() { public void run() {
+            if (web != null && !isDestroyed()) web.evaluateJavascript(code, null);
+        } });
     }
 
     private static String ip() {
@@ -240,7 +246,8 @@ public class MainActivity extends Activity {
             return String.valueOf(core.ubahFavorit(a, v.optString("kanal"), v.optString("title"),
                 v.getBoolean("tambah"), v.optString("pin")));
         }
-        if (cmd.equals("state")) return new JSONObject().put("modeFav", core.opt("modeFav")).put("pinFav", core.opt("pinFav")).put("ulangFav", core.opt("ulangFav")).put("items", core.items()).put("blokir", core.idBlokir()).put("left", core.left()).put("total", core.total()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis(), kode(), hari())).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
+        if (cmd.equals("state")) return new JSONObject().put("profilRam", profilRam).put("performa", core.opt("performa"))
+                .put("modeFav", core.opt("modeFav")).put("pinFav", core.opt("pinFav")).put("ulangFav", core.opt("ulangFav")).put("items", core.items()).put("blokir", core.idBlokir()).put("left", core.left()).put("total", core.total()).put("limit", core.limitMin()).put("bed", core.bed()).put("anim", core.anim()).put("cc", core.opt("cc")).put("vol", core.opt("vol")).put("tema", core.opt("tema")).put("hasPin", core.hasPin()).put("setuju", core.setuju()).put("sleep", core.sleeping()).put("layanan", status.isi(System.currentTimeMillis(), kode(), hari())).put("ver", new Updates().version() + (pribadi() ? " (pribadi)" : "")).toString();
         if (cmd.equals("tick")) { long l = core.tick(Integer.parseInt(a)); return core.sleeping() ? "0" : String.valueOf(l); }
         if (cmd.equals("limit")) { core.setLimit(Integer.parseInt(a)); return "true"; }
         if (cmd.equals("addTime")) { core.addTime(Integer.parseInt(a)); return "true"; }
@@ -310,9 +317,7 @@ public class MainActivity extends Activity {
             JSONObject source = new JSONObject(b);
             final String id = source.getString("id"), next = source.optString("next");
             pool.execute(new Runnable() { public void run() {
-                long now = System.currentTimeMillis();
-                String r = next.isEmpty() ? feed.cached(id, now) : feed.more(next);
-                if (r == null) r = feed.load(id, now);
+                String r = feed.page(id, next);
                 js("App.gabung(" + JSONObject.quote(ticket) + "," + JSONObject.quote(r) + ")");
             }});
             return "true";
@@ -320,7 +325,7 @@ public class MainActivity extends Activity {
         if (cmd.equals("more")) {
             final String id = a, next = b;
             pool.execute(new Runnable() { public void run() {
-                js("App.more(" + JSONObject.quote(id) + "," + JSONObject.quote(feed.more(next)) + ")");
+                js("App.more(" + JSONObject.quote(id) + "," + JSONObject.quote(feed.page(id, next)) + ")");
             }});
             return "true";
         }
@@ -329,7 +334,7 @@ public class MainActivity extends Activity {
             String c = feed.cached(id, System.currentTimeMillis());
             if (c != null) return c;
             pool.execute(new Runnable() { public void run() {
-                String r = feed.load(id, System.currentTimeMillis());
+                String r = feed.page(id, "");
                 js("App.feed(" + JSONObject.quote(id) + "," + JSONObject.quote(r) + ")");
             }});
             return "";

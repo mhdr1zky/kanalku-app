@@ -80,8 +80,39 @@ public class T { static JSONObject J(String x){try{return new JSONObject(x);}cat
   ok(c.ubahFavorit(v,src,"",false,"1234")&&c.favorit().length()==0,"hapus favorit dengan PIN");
   c.blokir(v,"Kanal",src);ok(!c.ubahFavorit(v,src,"Kanal",true,"1234"),"blokir mengalahkan favorit");
  }
- public static void main(String[] a) throws Exception { ujiFavorit(); status(); rilisGithub(); versiBaru(); pesanan(); hadir(); unduh(); kanal(); final Map<String,String> m=new HashMap<>(); final long[] now={1000000}; final String[] day={"d1"}; final int[] hr={600};
+ static void ujiHalaman() throws Exception {
+  final java.util.concurrent.CountDownLatch mulai=new java.util.concurrent.CountDownLatch(1);
+  final java.util.concurrent.CountDownLatch lanjut=new java.util.concurrent.CountDownLatch(1);
+  final java.util.concurrent.atomic.AtomicInteger jumlah=new java.util.concurrent.atomic.AtomicInteger();
+  Feed f=new Feed(peta(new HashMap<String,String>()),"","",""){
+   @Override public String load(String id,long now) {
+    jumlah.incrementAndGet();
+    mulai.countDown();
+    try { lanjut.await(5,java.util.concurrent.TimeUnit.SECONDS); }
+    catch(InterruptedException e) { throw new AssertionError(e); }
+    return id;
+   }
+  };
+  String[] hasil=new String[2];
+  Thread pertama=new Thread(()->hasil[0]=f.page("A",""));
+  Thread kedua=new Thread(()->hasil[1]=f.page("A",""));
+  pertama.start();
+  try {
+   if(!mulai.await(3,java.util.concurrent.TimeUnit.SECONDS))throw new AssertionError();
+   kedua.start();
+   long akhir=System.nanoTime()+3000000000L;
+   while(kedua.getState()!=Thread.State.WAITING && System.nanoTime()<akhir) Thread.sleep(5);
+  } finally { lanjut.countDown(); }
+  pertama.join(5000);kedua.join(5000);
+  ok("A".equals(hasil[0]) && "A".equals(hasil[1]) && jumlah.get()==1,"dua pembaca hanya memuat satu halaman");
+  ok("A".equals(f.page("A","")) && jumlah.get()==2,"permintaan selesai dilepas dari memori");
+ }
+ public static void main(String[] a) throws Exception { ujiHalaman(); ujiFavorit(); status(); rilisGithub(); versiBaru(); pesanan(); hadir(); unduh(); kanal(); final Map<String,String> m=new HashMap<>(); final long[] now={1000000}; final String[] day={"d1"}; final int[] hr={600};
  Core c=new Core(new Core.Store(){public String get(String k){return m.get(k);}public void put(String k,String v){m.put(k,v);}},new Core.Clock(){public long now(){return now[0];}public String day(){return day[0];}public int menit(){return hr[0];}});
+ ok(c.opt("performa")==0,"profil awal otomatis");
+ c.setOpt("performa",1);ok(c.opt("performa")==1 && !c.anim(),"mode ringan mematikan animasi bawaan");
+ c.setOpt("performa",99);ok(c.opt("performa")==2 && c.anim(),"batasi profil maksimum");
+ c.setOpt("performa",-1);ok(c.opt("performa")==0,"kembali ke otomatis");
  ok(c.items().length()==30&&!c.setuju()&&c.items().toString().split("sembunyi").length==31,"pemasangan baru: 30 kanal, semuanya belum dipilih"); c.setujui(); ok(c.setuju(),"persetujuan tersimpan"); String nus="UUV2jNjJEtO0Hr3b1Es3xPJg"; ok(c.tampil(nus,true)&&!c.tampil("UUtidakada",true)&&c.items().toString().split("sembunyi").length==30,"pilih satu kanal"); c.tampil("",true); ok(!c.items().toString().contains("sembunyi"),"pilih semua"); c.remove(nus); ok(c.items().length()==30&&c.items().getJSONObject(1).optBoolean("sembunyi"),"kanal bawaan disembunyikan, bukan dihapus"); ok(c.add("list",nus,"x","")&&!c.add("list",nus,"x","")&&c.items().length()==30&&c.items().getJSONObject(1).getString("title").equals("Nussa"),"ditambahkan lagi: tampil kembali"); versi3(); juny(); resmi(); for(int i=0;i<30;i++){JSONObject o=c.items().getJSONObject(i); int n=o.getString("id").length(); ok(n==24,"id "+o.getString("title"));} m.put("bed","20"); ok(c.bed()==1200,"jam tidur dari versi 1.0"); c.setBed(1230); hr[0]=1229; ok(!c.sleeping()&&c.bed()==1230,"20.29: belum tidur"); hr[0]=1230; ok(c.sleeping(),"20.30: tidur"); hr[0]=299; ok(c.sleeping(),"04.59: masih tidur"); hr[0]=300; ok(!c.sleeping(),"05.00: bangun"); c.setBed(1000); ok(c.bed()==0,"sebelum 18.00 ditolak"); c.setBed(1440); ok(c.bed()==0,"lewat tengah malam ditolak"); c.setBed(1200); hr[0]=1260; ok(c.sleeping(),"tidur"); c.addTime(15); ok(!c.sleeping(),"tambah waktu saat tidur"); hr[0]=600; m.put("used","0"); m.put("extra","0"); ok(!c.sleeping(),"siang"); c.mark("a","b",7); ok(c.last("a").equals("b 7"),"lanjutkan"); migrasi(); ok(c.blokir("aaaaaaaaaaa","Satu","UUx")&&c.blokir("bbbbbbbbbbb","Dua","UUy")&&!c.blokir("jelek","x","")&&c.blokir("aaaaaaaaaaa","Satu","UUx")&&c.idBlokir().toString().equals("[\"aaaaaaaaaaa\",\"bbbbbbbbbbb\"]"),"blokir video, terbaru di depan"); c.bukaBlokir("aaaaaaaaaaa"); ok(c.blokiran().length()==1&&c.blokiran().getJSONObject(0).getString("kanal").equals("UUy")&&c.judulLama().isEmpty(),"satu video ditampilkan lagi"); long w0=now[0]; now[0]+=26*86400000L; ok(c.judulLama().toString().equals("[bbbbbbbbbbb]")&&c.blokiran().toString().contains("Dua"),"judul 25 hari diperbarui"); now[0]+=5*86400000L; ok(!c.blokiran().toString().contains("Dua")&&c.idBlokir().length()==1,"judul lewat 30 hari tidak dipakai, blokirnya tetap"); c.judulBaru(c.judulLama(),Collections.singletonMap("bbbbbbbbbbb","Dua baru")); ok(c.blokiran().toString().contains("Dua baru")&&c.judulLama().isEmpty(),"judul baru tersimpan"); now[0]=w0; for(int i=0;i<1005;i++) c.blokir(String.format("v%010d",i),"t",""); ok(c.blokiran().length()==1000,"paling banyak 1000 video"); c.bukaBlokir(""); ok(c.blokiran().length()==0,"tampilkan semua"); ok(c.anim(),"latar"); c.setAnim(false); ok(!c.anim(),"latar mati"); 
  ok(!c.hasPin()&&!c.check("1111")&&!c.setPin("","12a4")&&c.setPin("","1234"),"PIN baru"); ok(!c.setPin("0000","9999")&&c.check("1234"),"ganti tanpa PIN lama ditolak"); for(int i=0;i<5;i++)c.check("0000"); ok(c.lockedFor()>0&&!c.check("1234"),"terkunci"); now[0]+=61000; ok(c.check("1234")&&c.setPin("1234","5678")&&c.check("5678"),"terbuka lagi, PIN diganti"); c.setOpt("lain",1); c.setOpt("tema",1); ok(c.opt("tema")==1,"tema"); c.setOpt("tema",0); ok(c.opt("vol")==100,"volume awal"); c.setOpt("vol",140); c.setOpt("vol",35); ok(c.opt("vol")==35&&c.opt("lain")==0,"pilihan"); c.setLimit(30); for(int i=0;i<361;i++)c.tick(5); ok(c.left()==0,"habis"); c.addTime(15); ok(c.left()==900,"tambah 15"); day[0]="d2"; ok(c.left()==1800,"hari baru"); c.setLimit(0); ok(c.left()==-1,"bebas");
  String[][] u={{"https://youtu.be/dQw4w9WgXcQ?si=abc","video"},{"https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL1234567890123","video"},{"https://youtube.com/shorts/dQw4w9WgXcQ",null},{"https://m.youtube.com/playlist?list=PL1234567890123","list"},{"https://www.youtube.com/channel/UCV2jNjJEtO0Hr3b1Es3xPJg","list"},{"https://evil.com/watch?v=dQw4w9WgXcQ",null},{"https://www.youtube.com/playlist?list=RDdQw4w9WgXcQ",null},{"https://www.youtube.com/@x",null}};
