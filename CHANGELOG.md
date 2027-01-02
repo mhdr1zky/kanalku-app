@@ -2,6 +2,15 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
+## 1.5 - dalam pengujian
+
+- Jeda layar pembuka turun dari 3,6 menjadi 0,5 detik. Beranda dibuat sekali saat dibuka.
+- Di **Orang tua → Tampilan → Performa**, pilih Otomatis, Ringan atau Normal. Otomatis menyesuaikan jumlah gambar dan daftar yang disimpan di memori dengan RAM perangkat. Pilihan latar bergerak tetap dihormati.
+- Daftar kanal dan Semua Video berbagi permintaan halaman yang sama. Saat RAM menipis, aplikasi melepas daftar yang tidak dipakai tanpa menghentikan video aktif.
+- Pemutar dapat digunakan kembali untuk video tunggal. Jam hanya diperbarui di beranda dan kontrol video menyesuaikan frekuensi pembaruan dengan profil perangkat.
+- Remote HP tetap tersambung selama KanalKu di layar depan. Gunakan **Putuskan HP** untuk mengakhiri sesi.
+- Build rilis memakai R8 dan penciutan resource. APK rilis perlu diuji di TV sebelum dibagikan.
+
 ## 1.2 - 2026-12-29
 
 - Gulir daftar video dengan roda mouse atau tarik menggunakan tombol kiri.

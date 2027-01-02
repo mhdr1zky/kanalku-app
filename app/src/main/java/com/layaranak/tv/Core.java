@@ -179,7 +179,7 @@ public class Core {
     // tema = tampilan (0 luar angkasa, 1 taman bunga) ----
     public synchronized int opt(String k) { return (int) num("opt:" + k, k.equals("vol") ? 100 : 0); }
     public synchronized void setOpt(String k, int v) {
-        int max = k.equals("modeFav") || k.equals("ulangFav") ? 2 : k.equals("pinFav") || k.equals("cc") || k.equals("tema") ? 1 : k.equals("vol") ? 100 : -1;
+        int max = k.equals("modeFav") || k.equals("ulangFav") || k.equals("performa") ? 2 : k.equals("pinFav") || k.equals("cc") || k.equals("tema") ? 1 : k.equals("vol") ? 100 : -1;
         if (max > 0) s.put("opt:" + k, String.valueOf(Math.max(0, Math.min(max, v))));
     }
 
@@ -187,7 +187,12 @@ public class Core {
     /** Tanpa pilihan orang tua, latar hanya bergerak di perangkat yang kuat. */
     private boolean lemah;
     public synchronized void setLemah(boolean x) { lemah = x; }
-    public synchronized boolean anim() { return s.get("anim") == null ? !lemah : !"0".equals(s.get("anim")); }
+    public synchronized boolean anim() {
+        String pilihan = s.get("anim");
+        if (pilihan != null) return !"0".equals(pilihan);
+        int mode = opt("performa");
+        return mode == 2 || (mode == 0 && !lemah);
+    }
     public synchronized void setAnim(boolean on) { s.put("anim", on ? "1" : "0"); }
 
     public synchronized JSONArray items() {
