@@ -20,6 +20,14 @@ Anak suka menonton video, tetapi tidak semua yang muncul berikutnya cocok untuk 
 - **Kunci dengan PIN.** Anak tidak bisa mengubah kanal dan pengaturan.
 - **Tanpa akun dan tanpa iklan dari KanalKu.** Video diputar oleh pemutar YouTube, jadi iklan dari YouTube masih mungkin muncul.
 
+## Mengendalikan video dari HP
+
+1. Hubungkan TV dan HP ke Wi-Fi tepercaya yang sama. Buka **Orang tua → Lewat HP** di TV.
+2. Pindai QR atau ketik alamat di browser HP dan masukkan kode 6 angka. Tunggu sampai muncul **Tersambung ke TV**, lalu pilih **Kembali** di TV.
+3. Buka video di TV dan pilih **Remote** di HP. Anda bisa menjeda, melanjutkan, menggeser posisi, mengubah volume, menghentikan video, atau memilih video di sekitar posisi sekarang dalam antrean.
+
+Sesi tetap aktif saat berpindah menu. Jika tab HP dimuat ulang, sesi dapat dipakai lagi. Untuk memasangkan HP lain, buka kembali **Lewat HP**. Pilih **Putuskan HP** untuk mengakhiri semua sesi. Keluar dari aplikasi TV juga memutus koneksi.
+
 ## Untuk anak
 
 - **Mudah dengan remote.** Gambarnya besar, tulisannya sedikit, dan bisa disentuh di HP.

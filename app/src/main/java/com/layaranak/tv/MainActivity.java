@@ -44,7 +44,8 @@ public class MainActivity extends Activity {
     private Core.Store store;
     private volatile Unduh unduh;
     private final java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(3);
-    private PhoneServer server;
+    private volatile PhoneServer server;
+    private volatile boolean foreground;
     /** Hanya halaman kita yang tahu kunci ini; iframe YouTube tidak bisa memanggil jembatan. */
     private final String key = UUID.randomUUID().toString();
 
@@ -201,7 +202,29 @@ public class MainActivity extends Activity {
         return null;
     }
 
-    private void stopServer() { if (server != null) { server.stop(); server = null; } }
+    // Hanya utas HTTP yang menunggu. Jangan tahan kunci Bridge saat WebView menjalankan JS.
+    private final PhoneServer.Remote remote = new PhoneServer.Remote() {
+        public JSONObject run(final PhoneServer source, String action, int value, int video) throws Exception {
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            final String[] result = new String[1];
+            final long until = android.os.SystemClock.uptimeMillis() + 1800;
+            final String command = "window.App&&App.remote(" + JSONObject.quote(action) + "," + value + "," + video + ")";
+            runOnUiThread(new Runnable() { public void run() {
+                if (!foreground || source != server || android.os.SystemClock.uptimeMillis() > until) {
+                    done.countDown();
+                    return;
+                }
+                web.evaluateJavascript(command, new android.webkit.ValueCallback<String>() {
+                    public void onReceiveValue(String value) { result[0] = value; done.countDown(); }
+                });
+            }});
+            if (!done.await(2, java.util.concurrent.TimeUnit.SECONDS) || source != server ||
+                result[0] == null || !result[0].startsWith("{")) return null;
+            return new JSONObject(result[0]);
+        }
+    };
+
+    private synchronized void stopServer() { if (server != null) { server.stop(); server = null; } }
 
     class Bridge {
         @JavascriptInterface public String call(String k, String cmd, String a, String b) {
@@ -313,11 +336,12 @@ public class MainActivity extends Activity {
         }
         if (cmd.equals("phoneOn")) {
             String ip = ip();
-            if (ip == null) return "";
+            if (!foreground || ip == null) return "";
             if (server == null) server = new PhoneServer(core, asset("hp.html"), new PhoneServer.YouTubeTitles(feed),
-                new Runnable() { public void run() { js("App.refresh()"); } }, new Updates());
-            return "http://" + ip + ":" + server.start();
+                new Runnable() { public void run() { js("App.refresh()"); } }, new Updates(), remote);
+            return "http://" + ip + ":" + server.start() + "/#" + server.pair();
         }
+        if (cmd.equals("phoneEndPairing")) { if (server != null && !server.endPairing()) stopServer(); return "true"; }
         if (cmd.equals("phoneOff")) { stopServer(); return "true"; }
         if (cmd.equals("exit")) {
             runOnUiThread(new Runnable() { public void run() { finish(); } });
@@ -403,6 +427,7 @@ public class MainActivity extends Activity {
 
     // Keluar lewat tombol Home: video berhenti, dan area orang tua tertutup lagi.
     @Override protected void onStop() {
+        foreground = false;
         super.onStop();
         if (web == null) return;
         web.evaluateJavascript("window.App&&App.pause()", null);
@@ -417,6 +442,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onStart() {
         super.onStart();
+        foreground = true;
         if (web == null) return;
         web.onResume();
         web.evaluateJavascript("window.App&&App.cek()", null);

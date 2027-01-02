@@ -33,7 +33,9 @@ Sekali sehari aplikasi mengambil satu berkas kecil dari GitHub, dan GitHub mengh
 
 ## Atur lewat HP
 
-Halaman pengaturan di HP hanya hidup selama layar **Atur lewat HP** terbuka, dan hanya bekerja di jaringan Wi-Fi yang sama.
+Gunakan jaringan Wi-Fi tepercaya yang sama. Sambungan lokal menggunakan HTTP tanpa enkripsi. Pindai QR atau masukkan kode sekali pakai saat layar **Lewat HP** terbuka. Browser menyimpan kunci sesi di tab HP. Selama KanalKu terbuka di TV, HP yang dipasangkan dapat mengatur kanal, mengirim pembaruan aplikasi, dan mengendalikan video di semua menu. Tab Remote menerima judul video, posisi, durasi, volume dan sebagian antrean dari TV. Video tetap diputar di TV.
+
+Untuk mencabut akses semua HP, pilih **Orang tua → Lewat HP → Putuskan HP** atau keluar dari aplikasi TV.
 
 ## Perubahan dan kontak
 

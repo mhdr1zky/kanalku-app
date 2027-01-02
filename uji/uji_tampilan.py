@@ -7,8 +7,8 @@ items=[dict(type='list',id='UU'+a,title=b,thumb='') for a,b in S]
 MOCK='''window.__s={sisa:3,pin:null,anim:true,cc:0,res:0,vol:100,tema:0,left:3600,limit:60,bed:0,sleep:false,exit:0,ticks:0,marks:{},opened:[],items:%s};
 window.Layar={call:function(k,c,a,b){var s=__s;if(c=='favorit')return JSON.stringify(s.fav||[]);if(c=='ubahFavorit'){var v=JSON.parse(b);if((s.pinFav||s.modeFav===1)&&v.pin!==s.pin)return 'false';s.fav=(s.fav||[]).filter(x=>x.id!==a);if(v.tambah)s.fav.unshift({id:a,title:v.title,kanal:v.kanal});return 'true'}if(c=='state')return JSON.stringify({modeFav:s.modeFav||0,pinFav:s.pinFav||0,ulangFav:s.ulangFav||0,anim:s.anim,cc:s.cc,res:s.res,vol:s.vol,tema:s.tema,hasPin:!!s.pin,items:s.items,blokir:Object.keys(s.tt||{}),left:s.left,total:s.total,limit:s.limit,bed:s.bed,sleep:s.sleep,ver:s.ver||'',setuju:s.setuju,layanan:s.lyn||{stop:false,pesan:''}});if(c=='setuju')s.setuju=true;if(c=='baca'){s.lyn.kabar.forEach(function(x){if(!a||x.id==a)x.baru=false});return 'true'}if(c=='nanti'){s.lyn.baru.ditunda=true;return 'true'}if(c=='unduh')s.nu=(s.nu||0)+1;if(c=='unduhBatal')s.nb=(s.nb||0)+1;if(c=='carikanal'){s.ck=(s.ck||0)+1;if(b=='1')s.sisa--;setTimeout(function(){App.temuan(a,JSON.stringify(Object.assign({sisa:s.sisa},a=='habis'?{items:[],habis:true}:a=='zz'?{items:[]}:{items:[{id:s.items[1].id,title:'Nussa',handle:'@nussaofficialseries',icon:'https://yt3.ggpht.com/a',anak:true}].concat([1,2,3,4,5,6].map(function(n){return{id:'UUbaru'+n+'aaaaaaaaaaaaaaaaaa',title:'Kanal baru yang namanya cukup panjang sekali nomor '+n+' <b>',handle:'@kanalbaru'+n,anak:n%%2==0,icon:n==2?'':'https://yt3.ggpht.com/'+n}}))})),+b)},80);return 'true'}if(c=='tambah'){s.items.push({type:'list',id:a,title:JSON.parse(b).title,thumb:''});return 'true'}if(c=='blokir'){s.tt=s.tt||{};s.tt[a]=JSON.parse(b)}if(c=='buka'){if(a)delete s.tt[a];else s.tt={}}if(c=='blokiran')return JSON.stringify(Object.keys(s.tt||{}).reverse().map(function(v){return{id:v,title:s.tt[v].title,kanal:s.tt[v].kanal}}));if(c=='tampil'){s.items.forEach(function(x){if(!a||x.id===a)x.sembunyi=b!=='1'})}if(c=='teks'){s.teks=a;s.lyn={stop:a=='berhenti',isi:a,kapan:Date.now()};return 'ok'}if(c=='cek'){s.ncek=(s.ncek||0)+1;s.acek=a;setTimeout(function(){if(s.ly)s.lyn={stop:s.ly.stop&&!s.pm,pesan:s.ly.pesan};App.layanan()},s.lama||50);return 'true'}if(c=='pemilik'){if(a==''){s.pm=0}else if(a=='12345678'){s.pm=1}else return '';s.lyn={stop:!!(s.ly&&s.ly.stop&&!s.pm),pesan:(s.ly||{}).pesan||''};return 'ok'}if(c=='more'){s.more=(s.more||0)+1;setTimeout(function(){var n=+b,L=n>3&&__s.putus?{items:[],next:b,gagal:true}:{items:Array.from({length:30},function(_,i){return{id:('h'+n+'v'+i+'xxxxxxxxxxx').slice(0,11),title:'Halaman '+n+' video '+(i+1)}}),next:n<9?String(n+1):''};App.more(a,JSON.stringify(L))},60);return 'true'}if(c=='check')return JSON.stringify({ok:a==s.pin,wait:0});if(c=='setPin'){if(s.pin&&a!=s.pin)return 'false';s.pin=b;return 'true'}if(c=='laju'){(s.laju=s.laju||[]).push(+a);if(s.tua)return '';var o=s.on;s.on=+a>0;return o===s.on?'ok':'baru'}if(c=='opt')s[a]=+b;if(c=='anim')s.anim=a=='1';if(c=='icon'){if(a.indexOf('5Tg')<0&&__s.ic)setTimeout(function(){App.icon(a,'https://yt3.googleusercontent.com/'+a)},80);return ''}if(c=='tick'){s.ticks++;return String(s.left)}if(c=='limit'){s.limit=+a;s.left=a*60||-1}if(c=='bed')s.bed=+a;if(c=='mark')s.marks[a]=b;if(c=='last')return s.marks[a]||'';
 if(c=='feed'){setTimeout(function(){App.feed(a,JSON.stringify((__s.kosong&&a.indexOf('oYh-')>0)?{next:'',items:[]}:{next:'2',items:Array.from({length:12},function(_,i){return{id:('v'+i+'xxxxxxxxxxx').slice(0,11),title:'Contoh judul episode nomor '+(i+1)+' yang agak panjang'}})}))},60);return ''}
-if(c=='tvPlay'){s.tv=a;return 'true'}if(c=='tvStop'){s.tv='';return 'true'}if(c=='open'){s.opened.push(a);return a.indexOf('rcti')>0?'store':'ok'}if(c=='addTime'){s.left+=a*60;s.sleep=false}if(c=='remove')s.items=s.items.filter(function(x){return x.id!=a});if(c=='phoneOn')return 'http://192.168.1.23:8090';if(c=='exit')s.exit++;return 'true'}};'''%json.dumps(items)
-YT='''window.YT={Player:function(id,o){window.__o=o;var t=this,s=1,ix=0;this.log=[];window.__p=this;this.vol=100;this.setVolume=function(v){t.vol=v};this.mute=function(){t.m=1};this.unMute=function(){t.m=0};this.cap=[];var ld=0;document.getElementById(id).outerHTML='<iframe></iframe>';this.loadModule=function(){ld=1};this.unloadModule=function(){ld=0};this.getOption=function(){return ld?(window.__tl||[{languageCode:'en'},{languageCode:'id'}]):null};this.setOption=function(m,n,v){t.cap.push(v.languageCode||'-')};this.getPlaybackQuality=function(){return window.__q||'small'};this.setPlaybackQuality=function(q){t.pq=q};this.loadPlaylist=function(a,n,at){if(window.queue)window.queue.push(a[n]);ix=n;t.log.push('list '+a.length+' '+n+' '+at);t.playVideo()};this.getPlaylistIndex=function(){return ix};this.playVideo=function(){s=1;o.events.onStateChange({data:1})};this.pauseVideo=function(){s=2;o.events.onStateChange({data:2})};this.end=function(){s=0;o.events.onStateChange({data:0})};this.getPlayerState=function(){return s};this.getCurrentTime=function(){return 40};this.getDuration=function(){return 100};this.seekTo=function(x){t.log.push(x)};this.nextVideo=function(){ix++;t.log.push('next')};this.previousVideo=function(){ix--;t.log.push('prev')};this.getVideoData=function(){return{title:'Contoh video',video_id:window.queue&&queue.length?queue[queue.length-1]:('v'+ix+'xxxxxxxxxxx').slice(0,11)}};this.destroy=function(){};setTimeout(function(){o.events.onReady({target:t})},50)}};setTimeout(onYouTubeIframeAPIReady,20)'''
+if(c=='tvPlay'){s.tv=a;return 'true'}if(c=='tvStop'){s.tv='';return 'true'}if(c=='open'){s.opened.push(a);return a.indexOf('rcti')>0?'store':'ok'}if(c=='addTime'){s.left+=a*60;s.sleep=false}if(c=='remove')s.items=s.items.filter(function(x){return x.id!=a});if(c=='phoneOff')s.disconnect=true;if(c=='phoneEndPairing')s.pairEnded=true;if(c=='phoneOn')return 'http://192.168.1.23:8090/#123456';if(c=='exit')s.exit++;return 'true'}};'''%json.dumps(items)
+YT='''window.YT={Player:function(id,o){window.__o=o;var t=this,s=1,ix=0;this.log=[];window.__p=this;this.vol=100;this.setVolume=function(v){t.vol=v};this.mute=function(){t.m=1};this.unMute=function(){t.m=0};this.cap=[];var ld=0;document.getElementById(id).outerHTML='<iframe></iframe>';this.loadModule=function(){ld=1};this.unloadModule=function(){ld=0};this.getOption=function(){return ld?(window.__tl||[{languageCode:'en'},{languageCode:'id'}]):null};this.setOption=function(m,n,v){t.cap.push(v.languageCode||'-')};this.getPlaybackQuality=function(){return window.__q||'small'};this.setPlaybackQuality=function(q){t.pq=q};this.loadPlaylist=function(a,n,at){if(window.queue)window.queue.push(a[n]);ix=n;t.log.push('list '+a.length+' '+n+' '+at);t.playVideo()};this.playVideoAt=function(i){ix=i;t.playVideo()};this.getPlaylistIndex=function(){return ix};this.playVideo=function(){s=1;o.events.onStateChange({data:1})};this.pauseVideo=function(){s=2;o.events.onStateChange({data:2})};this.end=function(){s=0;o.events.onStateChange({data:0})};this.getPlayerState=function(){return s};this.getCurrentTime=function(){return 40};this.getDuration=function(){return 100};this.seekTo=function(x){t.log.push(x)};this.nextVideo=function(){ix++;t.log.push('next')};this.previousVideo=function(){ix--;t.log.push('prev')};this.getVideoData=function(){return{title:'Contoh video',video_id:window.queue&&queue.length?queue[queue.length-1]:('v'+ix+'xxxxxxxxxxx').slice(0,11)}};this.destroy=function(){};setTimeout(function(){o.events.onReady({target:t})},50)}};setTimeout(onYouTubeIframeAPIReady,20)'''
 def pic(u):
     h=hash(u); c=[(240,120,90),(70,170,230),(250,200,60),(90,190,130),(160,130,230),(240,140,180)]
     im=Image.new('RGB',(320,180),c[h%6]); d=ImageDraw.Draw(im); d.ellipse((90+h%60,40,190+h%60,140),fill=c[(h//7)%6]); d.rectangle((0,140,320,180),fill=c[(h//11)%6]); b=io.BytesIO(); im.save(b,'JPEG'); return b.getvalue()
@@ -27,6 +27,49 @@ with P() as p:
     cur=lambda: g.evaluate("document.querySelector('.s.on').id"); fo=lambda:g.evaluate("(document.querySelector('.f')||{}).textContent")
     def ok(c,m): print('ok' if c else 'GAGAL',m)
     g.wait_for_timeout(700); ok(cur()=='buka' and g.evaluate("[].every.call(document.querySelectorAll('#buka img'),function(i){return i.naturalWidth>0})"),'layar pembuka'); shot('b_buka'); g.wait_for_timeout(3000); ok(cur()=='home' and fo()=='Riko The Series','lalu Halaman depan'); shot('b_motif'); g.wait_for_timeout(3000); ok(not g.evaluate("document.getElementById('app').classList.contains('baru')"),'animasi masuk selesai')
+    # Hubungkan halaman HP dan TV dalam dua tab dengan pemutar YouTube tiruan.
+    tv=b.new_page(viewport={'width':1280,'height':720})
+    tv.on('pageerror',lambda e:err.append(str(e)))
+    tv.add_init_script(MOCK); tv.route('**/*',rt); tv.goto('https://com.layaranak.tv/')
+    tv.evaluate("__s.pin='1234';App.start()")
+    tv.click('#home .pk');tv.evaluate("'1234'.split('').forEach(App.key)")
+    tv.click('#parent [data-f=phone]');tv.click('#phone [data-f=parent2]')
+    tv.click('#parent [data-f=tema]');tv.evaluate("App.key('back')")
+    assert tv.evaluate('__s.pairEnded && !__s.disconnect')
+    tv.click('#parent [data-f=home]');tv.locator('#homeG .k').first.click()
+    tv.locator('#detailG .e').first.click();tv.wait_for_function("App.remote('status').active")
+    hp=b.new_page(viewport={'width':360,'height':800})
+    hp.on('pageerror',lambda e:err.append(str(e)))
+    from urllib.parse import parse_qsl
+    def phone_route(route):
+        req=route.request
+        if req.method=='GET':
+            return route.fulfill(body=open('app/src/main/assets/hp.html').read(),content_type='text/html')
+        if req.url.endswith('/masuk'):
+            return route.fulfill(json=dict(token='test',items=[],ver='1.4'))
+        data=dict(parse_qsl(req.post_data))
+        result=tv.evaluate("o=>App.remote(o.aksi,+o.nilai,+o.video)",data)
+        route.fulfill(json=result)
+    hp.route('**/*',phone_route);hp.goto('http://127.0.0.1:8090/#123456')
+    hp.click('#t2');hp.wait_for_selector('#toggle')
+    assert hp.is_disabled('#prev') and hp.is_enabled('#next')
+    hp.click('#toggle');hp.wait_for_function("report.paused")
+    hp.click('#forward');tv.wait_for_function('__p.log.includes(50)')
+    hp.locator('#position').fill('73');tv.wait_for_function('__p.log.includes(73)')
+    hp.locator('#volume').fill('25');tv.wait_for_function('__p.vol===25')
+    hp.click('#toggle');hp.wait_for_function("!report.paused")
+    hp.click('#next');hp.wait_for_function('report.pos===1')
+    hp.click('#prev');hp.wait_for_function('report.pos===0')
+    old=hp.evaluate("report.video")
+    hp.locator('#choices button').nth(3).click();hp.wait_for_function('report.pos===3')
+    assert not tv.evaluate("v=>App.remote('pause',0,v).paused",old)
+    hp.click('#stop');tv.wait_for_selector('#detail.on')
+    assert not tv.evaluate("App.remote('play',0,0).active")
+    tv.locator('#detailG .e').first.click();tv.wait_for_function("App.remote('status').active")
+    tv.evaluate("__s.left=0;App.remote('next',0,App.remote('status').video)")
+    assert tv.is_visible('#over')
+    hp.close();tv.close()
+    ok(True,'HP tetap terhubung di luar menu, remote memakai pemutar dan batas waktu TV')
     # Favorit memakai data lokal dan tidak meminta daftar lintas kanal.
     fpage=b.new_page(viewport={'width':1280,'height':720})
     fpage.on('pageerror',lambda e:err.append(str(e)))
@@ -43,6 +86,10 @@ with P() as p:
     fpage.evaluate("App.key('back')"); fpage.click('#favOpen')
     assert fpage.locator('#detailG .e').count()==3
     fpage.click('#pa'); fpage.wait_for_function('window.__p && __p.log.length>0')
+    favstate=fpage.evaluate("App.remote('status')")
+    assert favstate['active'] and len(favstate['choices'])==3 and not favstate['prev']
+    assert fpage.evaluate("App.remote('pause',0,"+str(favstate['video'])+")").get('paused')
+    fpage.evaluate("App.remote('play',0,"+str(favstate['video'])+")")
     fpage.evaluate('__p.end();__p.end()')
     assert fpage.evaluate('new Set(queue).size===3 && net===0'),fpage.evaluate('queue')
     fpage.evaluate("__p.end()");fpage.wait_for_selector('#detail.on')
@@ -241,10 +288,25 @@ with P() as p:
     print('error',err)
     g.set_viewport_size({'width':1280,'height':720})
     import cv2,qrcode,numpy as np
-    for u in('http://192.168.1.23:8090','http://192.168.100.200:45678','http://10.0.0.5:8090'):
+    for u in('http://192.168.1.23:8090/#123456','http://192.168.100.200:45678/#654321','http://10.0.0.5:8090'):
         svg=g.evaluate("u=>App.qr(u)",u); g2=b.new_page(viewport={'width':400,'height':400}); g2.set_content('<body style="margin:40px;background:#fff">'+svg.replace('<svg','<svg width=320')); im=cv2.imdecode(np.frombuffer(g2.screenshot(),np.uint8),1); g2.close(); ok(cv2.QRCodeDetector().detectAndDecode(im)[0]==u,'QR terbaca '+u)
     ctx=b.new_context(viewport={'width':390,'height':844},has_touch=True); ctx.route('**/yt3.googleusercontent.com/**',lambda r:r.fulfill(body=pic(r.request.url),content_type='image/jpeg')); ctx.route('**/i.ytimg.com/**',lambda r:r.fulfill(body=pic(r.request.url),content_type='image/jpeg'))
-    h=ctx.new_page(); he=[]; h.on('pageerror',lambda e:he.append(str(e))); h.goto('http://127.0.0.1:8090/'); h.wait_for_timeout(700)
+    h=ctx.new_page(); he=[]; h.on('pageerror',lambda e:he.append(str(e))); base='http://127.0.0.1:8090/'
+    code=open('build/uji/pair.txt').read()
+    def post(path,data):
+        return ctx.request.post(base+path,headers={'X-Layar-Anak':'1'},form=data)
+    assert post('masuk',{}).status==403 and post('remote',{'aksi':'status'}).status==403
+    h.goto(base+'#'+code); h.wait_for_selector('#t2')
+    token=h.evaluate('tk')
+    assert token and post('masuk',{'kode':code}).status==403
+    assert post('remote',dict(token=token,aksi='invalid')).status==400
+    assert post('remote',dict(token=token,aksi='volume',nilai='101',video='1')).status==400
+    assert post('remote',dict(token=token,aksi='seek',nilai='82',video='1')).json()['value']==82
+    h.click('#t2');h.wait_for_function("window.report && !report.active")
+    assert h.is_visible('#idle') and h.is_hidden('#remote')
+    h.reload();h.wait_for_selector('#t2')
+    assert token==h.evaluate('tk') and not h.evaluate('location.hash')
+    h.wait_for_timeout(700)
     ok(h.locator('#l li').count()==30 and h.locator('#l img').count()==29 and h.inner_text('#con')=='Tersambung ke TV','HP: 30 kanal, ikon seperti di TV, satu pengganti'); h.screenshot(path='build/uji/b_hp1.png')
     for x in('https://www.youtube.com/@KanalUji?si=1','https://www.youtube.com/@tidakada','https://youtube.com/shorts/abcdefghijk','https://youtu.be/bukananak01'): h.fill('#url',x); h.click('#add'); h.wait_for_timeout(300); print(h.inner_text('#m'),h.inner_text('#n'))
     ok('cek dulu isinya' in h.inner_text('#m'),'HP: tontonan yang belum ditandai ditambahkan dengan peringatan')

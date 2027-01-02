@@ -4,6 +4,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.concurrent.SynchronousQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.RejectedExecutionException;
 import java.net.HttpURLConnection;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -15,7 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.json.JSONObject;
 
-/** Halaman "atur lewat HP". Hanya hidup selama layar itu terbuka di TV, untuk HP di Wi-Fi yang sama. */
+/** Halaman "atur lewat HP". Pasangkan di layar orang tua, lalu gunakan selama KanalKu di depan. */
 public class PhoneServer {
     public interface Titles { JSONObject lookup(String type, String id) throws IOException; JSONObject channel(String url) throws Exception;
         /** Ikon kanal yang tampil di TV. fresh = ikon yang baru didapat, atau kosong. */
@@ -26,6 +30,19 @@ public class PhoneServer {
     /** Update aplikasi: folder penampung, pemeriksaan APK, dan pemasangan. */
     public interface Updater { java.io.File target(); JSONObject check(java.io.File apk) throws Exception; void install(java.io.File apk); String version(); }
 
+    public interface Remote {
+        JSONObject run(PhoneServer source, String action, int value, int video) throws Exception;
+    }
+
+    private final Remote remote;
+    private final SecureRandom random = new SecureRandom();
+    private String code;
+    private int attempts;
+    private boolean paired;
+    private volatile boolean stopped;
+    // Tidak ada antrean perintah lama. Utas menganggur dilepas setelah 20 detik.
+    private final ThreadPoolExecutor workers = new ThreadPoolExecutor(0, 3, 20, TimeUnit.SECONDS,
+        new SynchronousQueue<Runnable>());
     private final Core core;
     private final byte[] page;
     private final Titles titles;
@@ -35,16 +52,36 @@ public class PhoneServer {
     private final String token;
     private ServerSocket ss;
 
-    public PhoneServer(Core core, byte[] page, Titles titles, Runnable changed, Updater updater) {
+    public PhoneServer(Core core, byte[] page, Titles titles, Runnable changed, Updater updater, Remote remote) {
+        this.remote = remote;
         this.core = core; this.page = page; this.titles = titles; this.changed = changed; this.updater = updater;
         byte[] b = new byte[16];
-        new SecureRandom().nextBytes(b);
+        random.nextBytes(b);
         StringBuilder sb = new StringBuilder();
         for (byte x : b) sb.append(String.format("%02x", x & 255));
         token = sb.toString();
     }
 
+    public synchronized String pair() {
+        attempts = 5;
+        return code = String.valueOf(100000 + random.nextInt(900000));
+    }
+
+    public synchronized boolean endPairing() { code = null; return paired; }
+
+    private synchronized boolean login(String key, String input) {
+        if (stopped) return false;
+        if (token.equals(key)) return true;
+        if (code == null || input == null || input.isEmpty() || attempts <= 0) return false;
+        attempts--;
+        if (!code.equals(input)) return false;
+        paired = true;
+        endPairing();
+        return true;
+    }
+
     public synchronized int start() throws IOException {
+        if (stopped) throw new IOException("Sesi selesai");
         if (ss != null) return ss.getLocalPort();
         ServerSocket t;
         try { t = new ServerSocket(8090); } catch (IOException e) { t = new ServerSocket(0); }
@@ -55,10 +92,10 @@ public class PhoneServer {
                 try {
                     final Socket k = me.accept();
                     k.setSoTimeout(8000);
-                    new Thread(new Runnable() { public void run() {
+                    try { workers.execute(new Runnable() { public void run() {
                         try { serve(k); } catch (Exception e) { /* koneksi putus */ }
                         finally { try { k.close(); } catch (IOException e) { /* abaikan */ } }
-                    }}).start();
+                    }}); } catch (RejectedExecutionException busy) { k.close(); }
                 } catch (IOException e) { /* ditutup */ }
             }
         }});
@@ -68,6 +105,9 @@ public class PhoneServer {
     }
 
     public synchronized void stop() {
+        stopped = true;
+        endPairing();
+        workers.shutdownNow();
         if (ss != null) try { ss.close(); } catch (IOException e) { /* abaikan */ }
         ss = null;
     }
@@ -96,6 +136,7 @@ public class PhoneServer {
             if (l.startsWith("x-layar-anak:")) ours = true;
             if (l.startsWith("x-token:")) tok = l.substring(8).trim();
         }
+        if (stopped) return;
         if (req[0].equals("GET") && req[1].equals("/")) { send(k, 200, "text/html", page); return; }
         if (req[0].equals("POST") && req[1].equals("/update") && ours) { update(k, in, len, tok); return; }
         // Tajuk khusus mencegah situs lain di peramban HP mengirim perintah ke TV.
@@ -112,11 +153,31 @@ public class PhoneServer {
             if (i > 0) f.put(p.substring(0, i), URLDecoder.decode(p.substring(i + 1), "UTF-8"));
         }
         JSONObject o = new JSONObject();
-        if (req[1].equals("/masuk")) {
-            json(k, 200, state(o.put("token", token)));
+        boolean enter = req[1].equals("/masuk");
+        if (!login(f.get("token"), enter ? f.get("kode") : null)) {
+            json(k, 403, o.put("error", "Buka Lewat HP di TV dan gunakan kode baru.").put("login", true));
             return;
         }
-        if (!token.equals(f.get("token"))) { json(k, 403, o.put("error", "Muat ulang halaman ini.").put("login", true)); return; }
+        if (enter) { json(k, 200, state(o.put("token", token))); return; }
+        if (req[1].equals("/remote")) {
+            String action = f.get("aksi");
+            if (action == null || !action.matches("status|play|pause|prev|next|seek|volume|stop|pick")) {
+                json(k, 400, o.put("error", "Perintah tidak dikenal.")); return;
+            }
+            int value = 0, video = 0;
+            try {
+                if (!"status".equals(action)) video = Integer.parseInt(f.get("video"));
+                if ("seek".equals(action) || "volume".equals(action) || "pick".equals(action))
+                    value = Integer.parseInt(f.get("nilai"));
+            } catch (NumberFormatException e) { value = -1; }
+            if (value < 0 || video < 0 || ("volume".equals(action) && value > 100)) {
+                json(k, 400, o.put("error", "Nilai tidak sesuai.")); return;
+            }
+            JSONObject result = remote.run(this, action, value, video);
+            if (result == null) json(k, 503, o.put("error", "TV sedang sibuk. Coba lagi."));
+            else json(k, 200, result.put("tema", core.opt("tema")));
+            return;
+        }
         if (req[1].equals("/tambah")) { add(k, f, o); return; }
         if (req[1].equals("/hapus")) { core.remove(f.get("id")); changed.run(); json(k, 200, state(o)); return; }
         json(k, 404, o);
@@ -156,6 +217,7 @@ public class PhoneServer {
         if (title.isEmpty() && t != null) title = t.optString("title");
         if (title.isEmpty()) title = page != null ? "Kanal" : p.getString("type").equals("list") ? "Playlist" : "Video";
         if (title.length() > 90) title = title.substring(0, 90);
+        if (stopped) return;
         if (!core.add(p.getString("type"), p.getString("id"), title, thumb)) {
             json(k, 400, o.put("error", "Tontonan ini sudah ada di daftar."));
             return;
@@ -191,11 +253,11 @@ public class PhoneServer {
             byte[] b = new byte[32768];
             for (int r; left > 0 && (r = in.read(b, 0, Math.min(b.length, left))) > 0; left -= r) out.write(b, 0, r);
         } finally { out.close(); }
-        if (left > 0) { f.delete(); return; }
+        if (stopped || left > 0) { f.delete(); return; }
         o = updater.check(f);
         if (o.has("error")) { f.delete(); json(k, 400, o); return; }
         json(k, 200, o);
-        updater.install(f);
+        if (!stopped) updater.install(f);
     }
 
     private static void json(Socket k, int code, JSONObject o) throws IOException {
