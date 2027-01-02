@@ -1,4 +1,4 @@
-package id.litehome.tv;
+package id.litehome.launcher;
 
 import android.app.*;
 import android.app.role.RoleManager;
@@ -21,7 +21,7 @@ public final class Main extends Activity {
     static final String GOOGLE="com.google.android.apps.tv.launcherx";
     PackageManager pm;
     SharedPreferences prefs;
-    ComponentName home;
+
     ScrollView page;
     LinearLayout body;
     TextView date;
@@ -59,14 +59,53 @@ public final class Main extends Activity {
     GradientDrawable shape(int color){
         GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(12));return d;
     }
-    void button(LinearLayout row,String title,String id,Drawable icon,Runnable action){
-        boolean app=icon!=null;
+    // Draw only visible app icons. Retain a bounded thumbnail, never the source drawable.
+    final class TileIcon extends ImageView {
+        final ResolveInfo source;
+        final Paint brush=new Paint(Paint.FILTER_BITMAP_FLAG);
+        Bitmap thumb;
+        TileIcon(ResolveInfo r){super(Main.this);source=r;}
+        @Override protected void onDraw(Canvas canvas){
+            int edge=Math.min(64,Math.min(getWidth(),getHeight()));
+            if(edge<1)return;
+            if(thumb==null){
+                Drawable d;
+                try{d=source.loadIcon(pm);}catch(RuntimeException ex){d=null;}
+                if(d==null)d=pm.getDefaultActivityIcon();
+                thumb=Bitmap.createBitmap(edge,edge,Bitmap.Config.ARGB_8888);
+                Canvas dst=new Canvas(thumb);
+                Rect old=d.copyBounds();
+                try{d.setBounds(0,0,edge,edge);d.draw(dst);}
+                catch(RuntimeException error){dst.drawColor(MINT);}
+                finally{d.setBounds(old);}
+            }
+            canvas.save();
+            canvas.scale(getWidth()/(float)thumb.getWidth(),getHeight()/(float)thumb.getHeight());
+            canvas.drawBitmap(thumb,0f,0f,brush);
+            canvas.restore();
+        }
+        @Override protected void onDetachedFromWindow(){thumb=null;super.onDetachedFromWindow();}
+    }
+    void dropIcons(View view){
+        if(view instanceof TileIcon){
+            ((TileIcon)view).thumb=null;
+            view.invalidate();
+        }else if(view instanceof ViewGroup){
+            ViewGroup group=(ViewGroup)view;
+            for(int i=0;i<group.getChildCount();i++)dropIcons(group.getChildAt(i));
+        }
+    }
+    @Override public void onTrimMemory(int level){
+        super.onTrimMemory(level);
+        if(body!=null&&level>=TRIM_MEMORY_UI_HIDDEN)dropIcons(body);
+    }
+    void button(LinearLayout row,String title,String id,ResolveInfo info,Runnable action){
+        boolean app=info!=null;
         LinearLayout tile=layout(false);
         tile.setGravity(Gravity.CENTER);
         tile.setPadding(dp(5),0,dp(5),0);
         if(app){
-            ImageView image=new ImageView(this);
-            image.setImageDrawable(icon);
+            ImageView image=new TileIcon(info);
             tile.addView(image,dp(40),dp(40));
         }
         TextView name=label(title,app?13:14,WHITE);
@@ -88,7 +127,7 @@ public final class Main extends Activity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         pm=getPackageManager();prefs=getSharedPreferences("lite",0);
-        home=new ComponentName(this,getPackageName()+".Home");
+
         page=new ScrollView(this);
         page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
             new int[]{0xff123447,0xff0b1526,0xff101c33}));
@@ -131,7 +170,7 @@ public final class Main extends Activity {
             for(ResolveInfo r:pm.queryIntentActivities(q,0)){
                 ActivityInfo a=r.activityInfo;
                 String pkg=a.packageName;
-                if(!a.exported||pkg.equals(getPackageName())||pkg.equals(GOOGLE)||apps.containsKey(pkg))continue;
+                if(pkg.equals("id.litehome.tv")||!a.exported||pkg.equals(getPackageName())||pkg.equals(GOOGLE)||apps.containsKey(pkg))continue;
                 Entry e=new Entry();e.pkg=pkg;e.title=r.loadLabel(pm).toString();e.info=r;
                 e.launch=new Intent(q).setClassName(pkg,a.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                 apps.put(pkg,e);sig.append(pkg).append(a.name).append(e.title).append(a.applicationInfo.sourceDir);
@@ -148,7 +187,7 @@ public final class Main extends Activity {
         head.addView(logo,dp(48),dp(48));
         LinearLayout brand=layout(false);
         brand.setPadding(dp(10),0,0,0);
-        TextView name=label("LiteHome TV",23,WHITE);name.setTypeface(Typeface.DEFAULT_BOLD);
+        TextView name=label("LiteHome TV 1.1",23,WHITE);name.setTypeface(Typeface.DEFAULT_BOLD);
         brand.addView(name);date=label("",13,MUTED);brand.addView(date);
         head.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         TextClock clock=new TextClock(this);clock.setFormat12Hour("HH:mm");clock.setFormat24Hour("HH:mm");
@@ -168,9 +207,7 @@ public final class Main extends Activity {
                 if(pinned!=fav.contains(e.pkg))continue;
                 if(count==0)section(pinned?"FAVORIT":"APLIKASI");
                 if(count%cols==0){line=layout(true);body.addView(line);}
-                Drawable icon;
-                try{icon=e.info.loadIcon(pm);}catch(RuntimeException ex){icon=pm.getDefaultActivityIcon();}
-                button(line,e.title,e.pkg,icon,()->open(e.launch));
+                button(line,e.title,e.pkg,e.info,()->open(e.launch));
                 line.getChildAt(line.getChildCount()-1).setOnLongClickListener(v->{
                     Set<String> update=new HashSet<>(fav);
                     if(pinned)update.remove(e.pkg);else update.add(e.pkg);
@@ -206,23 +243,38 @@ public final class Main extends Activity {
         Intent fallback=null;
         for(ResolveInfo r:pm.queryIntentActivities(homeIntent(),PackageManager.MATCH_DEFAULT_ONLY)){
             ActivityInfo a=r.activityInfo;
-            if(!a.exported||a.packageName.equals(getPackageName())||a.packageName.equals("android"))continue;
+            if(pkg.equals("id.litehome.tv")||!a.exported||a.packageName.equals(getPackageName())||a.packageName.equals("android"))continue;
             Intent i=homeIntent().setClassName(a.packageName,a.name);
             if(GOOGLE.equals(a.packageName))return i;
+            if(a.packageName.contains("factory")||a.packageName.contains("setup")||a.packageName.contains("settings"))continue;
             if((a.applicationInfo.flags&ApplicationInfo.FLAG_SYSTEM)!=0)fallback=i;
         }
         return fallback;
     }
+    void status(){
+        ResolveInfo r=pm.resolveActivity(homeIntent(),PackageManager.MATCH_DEFAULT_ONLY);
+        String pkg=r==null?"":r.activityInfo.packageName;
+        boolean mine=getPackageName().equals(pkg);
+        String title=mine?"LiteHome 1.1 aktif":GOOGLE.equals(pkg)?"Google TV aktif":"Pilihan Home sistem";
+        new AlertDialog.Builder(this).setTitle(title)
+            .setMessage(pkg.isEmpty()||"android".equals(pkg)?"Belum ada pilihan tetap.":pkg)
+            .setPositiveButton("Tutup",null).show();
+    }
     void homeMenu(){
-        menu("Beranda TV",new String[]{"Buka beranda bawaan","Jadikan LiteHome pilihan Home","Kembalikan beranda bawaan"},
-            ()->open(systemHome()),()->changeHome(true),()->changeHome(false));
+        menu("Beranda TV",new String[]{"Cek launcher aktif","Buka beranda bawaan","Jadikan LiteHome pilihan Home","Pilih ulang beranda bawaan"},
+            this::status,()->open(systemHome()),()->changeHome(true),()->changeHome(false));
     }
     void changeHome(boolean enable){
         Intent old=systemHome();
         if(old==null){note("Beranda bawaan tidak terdeteksi. Tidak ada perubahan.");return;}
         try{
-            pm.setComponentEnabledSetting(home,enable?1:2,PackageManager.DONT_KILL_APP);
-            if(!enable){open(old);return;}
+            if(!enable){
+                if(!launch(new Intent(Settings.ACTION_HOME_SETTINGS))){
+                    open(old);
+                    note("Beranda bawaan dibuka sekali. Gunakan ADB untuk mengganti Home jika perlu.");
+                }else note("Pilih Google TV untuk memulihkan beranda.");
+                return;
+            }
             if(Build.VERSION.SDK_INT>=29){
                 RoleManager roles=getSystemService(RoleManager.class);
                 if(roles!=null&&roles.isRoleAvailable(RoleManager.ROLE_HOME)){

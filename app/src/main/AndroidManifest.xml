@@ -6,7 +6,7 @@
         <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
         <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.HOME"/></intent>
     </queries>
-    <application android:label="LiteHome TV" android:icon="@drawable/icon" android:banner="@drawable/banner"
+    <application android:label="LiteHome TV 1.1" android:icon="@drawable/icon" android:banner="@drawable/banner"
         android:theme="@style/Lite" android:allowBackup="false" android:usesCleartextTraffic="false">
         <activity android:name=".Main" android:exported="true" android:launchMode="singleTask" android:screenOrientation="landscape">
             <intent-filter>
@@ -14,13 +14,11 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
             </intent-filter>
-        </activity>
-        <activity-alias android:name=".Home" android:targetActivity=".Main" android:enabled="false" android:exported="true" android:label="LiteHome TV">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.HOME"/>
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
-        </activity-alias>
+        </activity>
     </application>
 </manifest>
